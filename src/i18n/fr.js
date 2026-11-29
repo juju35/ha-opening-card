@@ -99,6 +99,7 @@ export default {
   e_zoom: "Bouton détail",
   e_include_covers: "Portes de garage et portails (lecture seule)",
   e_show_journal: "Onglet Journal",
+  e_columns: "Colonnes",
   e_illustration_theme: "Thème de l'illustration",
   theme_auto: "Automatique : nuit avec un thème sombre, jour avec un thème clair",
   theme_day: "Jour",
@@ -111,4 +112,5 @@ export default {
   h_handle: "Un capteur indiquant ouvert, basculé ou fermé",
   h_zoom: "Bouton en haut à droite qui passe de la mini-carte à la carte complète et inversement",
   h_include_covers: "Volets de classe garage et portail, dessinés sans leurs commandes",
+  h_columns: "Ouvertures par ligne au plus (2 par défaut) ; moins sur une carte étroite",
 };

@@ -99,6 +99,7 @@ export default {
   e_zoom: "Gumb za podrobnosti",
   e_include_covers: "Garažna in dvoriščna vrata (samo branje)",
   e_show_journal: "Zavihek Dnevnik",
+  e_columns: "Stolpci",
   e_illustration_theme: "Tema ilustracije",
   theme_auto: "Samodejno: noč s temno temo, dan s svetlo",
   theme_day: "Dan",
@@ -111,4 +112,5 @@ export default {
   h_handle: "Senzor, ki javlja odprto, nagnjeno ali zaprto",
   h_zoom: "Gumb zgoraj desno, ki preklopi z mini kartice na celotno in nazaj",
   h_include_covers: "Senčila razredov garaža in vrata dvorišča, narisana brez upravljanja",
+  h_columns: "Največ odprtin v vrsti (privzeto 2); manj na ozki kartici",
 };

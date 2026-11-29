@@ -43,7 +43,7 @@ The cards read standard entities only (`binary_sensor` of the `door`, `window`, 
 - Tiles for the **doorbell** (time of the last ring, from an `event` or a `binary_sensor`), the **battery** (the sensor's own device's, found on its own), the **heating** (*Paused* when it went off after the window opened), the **pet** (inside or outside, for a pet flap), the **breakers** and the **power** of an electrical panel (a tripped breaker lights red in the picture; one offline is not counted as tripped)
 - **Illustrated header** (90 px, all cards): the opening drawn on a facade, standing on a pavement strip, the round icon and the status pill in the state color — green closed or locked, amber unlocked, blue open, red alert or unavailable
 - **Mini card**: the illustrated header alone, with a detail button at the top right that unfolds the full card; a click elsewhere folds it back
-- **Overview**: every door and window (all the door, window and opening sensors when no list is given, garage doors and gates read only), alerts first, with **filters** (All, Open, Unlocked, Alerts) and a **Journal** tab
+- **Overview**: every door and window (all the door, window and opening sensors when no list is given, garage doors and gates read only), alerts first, with **filters** (All, Open, Unlocked, Alerts), a **Journal** tab and a `columns` option for wide cards
 - **Journal**: one 24-hour bar per opening, the longest and the last opening of the day — as a tab of the overview or a card of its own
 - Click a tile, an opening or the picture to open the Home Assistant more-info dialog
 - Visual editor for the four cards (no YAML needed); options left at their default stay out of the YAML
@@ -169,6 +169,7 @@ entities:
   - cover.garage_door
 include_covers: true
 show_journal: true
+columns: 4
 open_alert: 15
 ```
 
@@ -195,6 +196,7 @@ open_alert: 15
 | `entities` | overview, journal | Every door, window and opening sensor | The openings shown: entity ids, or objects with `entity` and its own options (`name`, `opening_type`, `lock`, `handle`, `battery`, `open_alert`) — **YAML only** for the objects. Hidden, disabled and diagnostic entities are left out of the automatic list |
 | `include_covers` | overview, journal | `true` | With the automatic list, add the garage doors and gates (`cover` of the `garage` and `gate` classes), read only |
 | `show_journal` | overview | `true` | The Journal tab, next to the Openings tab |
+| `columns` | overview | `2` | Most openings per row in the Openings tab, from `1` to `6`; a narrow card shows fewer (a tile stays at least 160 px wide, and one per row under 340 px) |
 | `show_title` | all | `true` | Show the title in the header |
 | `show_subtitle` | all | `true` | Show the line under the title (how long it has been in its state; the number of openings tracked) |
 | `illustration_theme` | all | `auto` | Day or night picture: `auto` (night with a dark Home Assistant theme, day with a light one), `day` or `night` |

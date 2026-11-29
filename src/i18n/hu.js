@@ -99,6 +99,7 @@ export default {
   e_zoom: "Részletek gomb",
   e_include_covers: "Garázskapuk és kapuk (csak olvasható)",
   e_show_journal: "Napló fül",
+  e_columns: "Oszlopok",
   e_illustration_theme: "Illusztráció témája",
   theme_auto: "Automatikus: éjszaka sötét témával, nappal világos témával",
   theme_day: "Nappal",
@@ -111,4 +112,5 @@ export default {
   h_handle: "Nyitva, bukóban vagy zárva állapotot jelző érzékelő",
   h_zoom: "Jobb felső gomb, amely a mini kártyáról a teljesre vált és vissza",
   h_include_covers: "Garázs és kapu osztályú árnyékolók, vezérlők nélkül rajzolva",
+  h_columns: "Legfeljebb ennyi nyílászáró soronként (alapból 2); keskeny kártyán kevesebb",
 };

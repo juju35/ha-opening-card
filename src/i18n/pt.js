@@ -99,6 +99,7 @@ export default {
   e_zoom: "Botão de detalhe",
   e_include_covers: "Portas de garagem e portões (só leitura)",
   e_show_journal: "Separador Registo",
+  e_columns: "Colunas",
   e_illustration_theme: "Tema da ilustração",
   theme_auto: "Automático: noite com um tema escuro, dia com um tema claro",
   theme_day: "Dia",
@@ -111,4 +112,5 @@ export default {
   h_handle: "Um sensor que indica aberto, basculado ou fechado",
   h_zoom: "Botão no canto superior direito que passa do mini cartão ao cartão completo e volta",
   h_include_covers: "Coberturas das classes garagem e portão, desenhadas sem os seus comandos",
+  h_columns: "Aberturas por linha, no máximo (2 por omissão); menos num cartão estreito",
 };

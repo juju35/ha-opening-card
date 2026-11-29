@@ -99,6 +99,7 @@ export default {
   e_zoom: "Botón de detalle",
   e_include_covers: "Puertas de garaje y portones (solo lectura)",
   e_show_journal: "Pestaña Registro",
+  e_columns: "Columnas",
   e_illustration_theme: "Tema de la ilustración",
   theme_auto: "Automático: noche con un tema oscuro, día con un tema claro",
   theme_day: "Día",
@@ -111,4 +112,5 @@ export default {
   h_handle: "Un sensor que indica abierto, abatido o cerrado",
   h_zoom: "Botón arriba a la derecha que pasa de la mini tarjeta a la tarjeta completa y viceversa",
   h_include_covers: "Cubiertas de las clases garaje y portón, dibujadas sin sus mandos",
+  h_columns: "Aberturas por fila como máximo (2 por defecto); menos en una tarjeta estrecha",
 };

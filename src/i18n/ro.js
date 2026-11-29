@@ -99,6 +99,7 @@ export default {
   e_zoom: "Buton de detaliu",
   e_include_covers: "Uși de garaj și porți (doar citire)",
   e_show_journal: "Fila Jurnal",
+  e_columns: "Coloane",
   e_illustration_theme: "Tema ilustrației",
   theme_auto: "Automat: noapte cu o temă întunecată, zi cu o temă deschisă",
   theme_day: "Zi",
@@ -111,4 +112,5 @@ export default {
   h_handle: "Un senzor care raportează deschis, rabatat sau închis",
   h_zoom: "Buton din dreapta sus care trece de la mini card la cardul complet și înapoi",
   h_include_covers: "Acoperiri din clasele garaj și poartă, desenate fără comenzile lor",
+  h_columns: "Cel mult atâtea deschideri pe rând (implicit 2); mai puține pe un card îngust",
 };

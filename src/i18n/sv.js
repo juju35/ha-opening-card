@@ -99,6 +99,7 @@ export default {
   e_zoom: "Detaljknapp",
   e_include_covers: "Garageportar och portar (endast visning)",
   e_show_journal: "Fliken Logg",
+  e_columns: "Kolumner",
   e_illustration_theme: "Illustrationens tema",
   theme_auto: "Automatiskt: natt med mörkt tema, dag med ljust tema",
   theme_day: "Dag",
@@ -111,4 +112,5 @@ export default {
   h_handle: "En sensor som rapporterar öppen, vädringsläge eller stängd",
   h_zoom: "Knapp uppe till höger som växlar från minikortet till hela kortet och tillbaka",
   h_include_covers: "Skydd av klasserna garage och port, ritade utan sina reglage",
+  h_columns: "Högst så många öppningar per rad (2 som standard); färre på ett smalt kort",
 };

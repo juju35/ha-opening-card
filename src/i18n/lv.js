@@ -99,6 +99,7 @@ export default {
   e_zoom: "Detaļu poga",
   e_include_covers: "Garāžas vārti un vārti (tikai lasīšana)",
   e_show_journal: "Cilne Žurnāls",
+  e_columns: "Kolonnas",
   e_illustration_theme: "Ilustrācijas tēma",
   theme_auto: "Automātiski: nakts ar tumšu tēmu, diena ar gaišu",
   theme_day: "Diena",
@@ -111,4 +112,5 @@ export default {
   h_handle: "Sensors, kas ziņo atvērts, atgāzts vai aizvērts",
   h_zoom: "Poga augšējā labajā stūrī, kas pārslēdz no mini kartes uz pilno un atpakaļ",
   h_include_covers: "Garāžas un vārtu klases pārsegi, zīmēti bez vadības",
+  h_columns: "Ne vairāk atveru rindā (pēc noklusējuma 2); mazāk šaurā kartē",
 };

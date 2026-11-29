@@ -99,6 +99,7 @@ export default {
   e_zoom: "Tlačítko podrobností",
   e_include_covers: "Garážová vrata a brány (jen čtení)",
   e_show_journal: "Karta Deník",
+  e_columns: "Sloupce",
   e_illustration_theme: "Motiv ilustrace",
   theme_auto: "Automaticky: noc s tmavým motivem, den se světlým",
   theme_day: "Den",
@@ -111,4 +112,5 @@ export default {
   h_handle: "Senzor hlásící otevřeno, vyklopeno nebo zavřeno",
   h_zoom: "Tlačítko vpravo nahoře, které přepíná z mini karty na celou kartu a zpět",
   h_include_covers: "Clony tříd garáž a brána, kreslené bez ovládání",
+  h_columns: "Nejvýše otvorů v řádku (výchozí 2); méně na úzké kartě",
 };

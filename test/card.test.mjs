@@ -314,6 +314,22 @@ test("overview with its own list keeps the lock of each opening; journal card", 
   assert.match(html(journal), new RegExp(`Front door[\\s\\S]*· ${count}×`));
 });
 
+test("overview: the columns option sets the most openings per row", () => {
+  assert.equal(oc.gridColumns(undefined), null);
+  assert.equal(oc.gridColumns("abc"), null);
+  assert.equal(oc.gridColumns(0), null);
+  assert.equal(oc.gridColumns(4), 4);
+  assert.equal(oc.gridColumns("3"), 3);
+  assert.equal(oc.gridColumns(12), 6);
+  const h = makeHass();
+  assert.match(html(newCard(oc.OpeningOverviewCard, {}, h)), /<div class="grid">/);
+  assert.match(html(newCard(oc.OpeningOverviewCard, { columns: 4 }, h)), /<div class="grid cols" style="--oc-cols: 4">/);
+  const ed = new oc.editors[2]();
+  ed.setConfig({});
+  ed.hass = h;
+  assert.ok(ed._form.schema.some((f) => f.name === "columns"));
+});
+
 test("editors: form data and config, defaults left out of the YAML", () => {
   const config = { entity: "binary_sensor.front_door", lock: "lock.front_door" };
   const form = plain(oc.toForm(config));

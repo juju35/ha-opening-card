@@ -99,6 +99,7 @@ export default {
   e_zoom: "Detaljeknap",
   e_include_covers: "Garageporte og porte (kun visning)",
   e_show_journal: "Fanen Logbog",
+  e_columns: "Kolonner",
   e_illustration_theme: "Illustrationens tema",
   theme_auto: "Automatisk: nat med mørkt tema, dag med lyst tema",
   theme_day: "Dag",
@@ -111,4 +112,5 @@ export default {
   h_handle: "En sensor, der melder åben, vippet eller lukket",
   h_zoom: "Knap øverst til højre, der skifter fra minikortet til hele kortet og tilbage",
   h_include_covers: "Afdækninger af klasserne garage og port, tegnet uden deres betjening",
+  h_columns: "Højst så mange åbninger pr. række (2 som standard); færre på et smalt kort",
 };

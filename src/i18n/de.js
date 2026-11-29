@@ -99,6 +99,7 @@ export default {
   e_zoom: "Detail-Schaltfläche",
   e_include_covers: "Garagentore und Tore (nur Anzeige)",
   e_show_journal: "Reiter Verlauf",
+  e_columns: "Spalten",
   e_illustration_theme: "Thema der Illustration",
   theme_auto: "Automatisch: Nacht mit dunklem Thema, Tag mit hellem Thema",
   theme_day: "Tag",
@@ -111,4 +112,5 @@ export default {
   h_handle: "Ein Sensor, der offen, gekippt oder geschlossen meldet",
   h_zoom: "Schaltfläche oben rechts, die von der Mini-Karte zur ganzen Karte und zurück wechselt",
   h_include_covers: "Abdeckungen der Klassen Garage und Tor, ohne ihre Steuerung gezeichnet",
+  h_columns: "Höchstens so viele Öffnungen pro Zeile (standardmäßig 2); weniger auf einer schmalen Karte",
 };

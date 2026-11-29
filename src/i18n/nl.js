@@ -99,6 +99,7 @@ export default {
   e_zoom: "Detailknop",
   e_include_covers: "Garagedeuren en poorten (alleen lezen)",
   e_show_journal: "Tabblad Logboek",
+  e_columns: "Kolommen",
   e_illustration_theme: "Thema van de illustratie",
   theme_auto: "Automatisch: nacht bij een donker thema, dag bij een licht thema",
   theme_day: "Dag",
@@ -111,4 +112,5 @@ export default {
   h_handle: "Een sensor die open, op kiep of dicht meldt",
   h_zoom: "Knop rechtsboven die van de minikaart naar de volledige kaart en terug gaat",
   h_include_covers: "Afdekkingen van de klassen garage en poort, getekend zonder bediening",
+  h_columns: "Maximaal aantal openingen per rij (standaard 2); minder op een smalle kaart",
 };

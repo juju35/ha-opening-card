@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 - 2026-11-29
+
+### Features
+- Opening Overview Card: new `columns` option (1 to 6, also in the visual editor) for more openings per row on a wide card — a narrow card still shows fewer, each tile staying at least 160 px wide (#13).
+
 ## 1.0.5 - 2026-11-27
 
 ### Fixes

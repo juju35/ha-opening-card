@@ -123,7 +123,9 @@ export const LIST_STYLE = `
   .filter[aria-pressed="true"] { background: color-mix(in srgb, var(--c, var(--oc-accent)) 14%, transparent); border-color: var(--c, var(--oc-accent)); color: var(--ink, var(--primary-text-color)); }
   .filter:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 2px; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  @container oc-card (max-width: 340px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  /* columns: at most --oc-cols per row, fewer when a tile would get narrower than 160px. */
+  .grid.cols { grid-template-columns: repeat(auto-fill, minmax(max(160px, calc((100% - (var(--oc-cols) - 1) * 8px) / var(--oc-cols))), 1fr)); }
+  @container oc-card (max-width: 340px) { .grid, .grid.cols { grid-template-columns: minmax(0, 1fr); } }
   .door { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border-radius: 14px; min-width: 0;
           background: var(--secondary-background-color, rgba(127,127,127,.08)); }
   .door .dot { position: absolute; top: 8px; right: 8px; }

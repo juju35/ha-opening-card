@@ -99,6 +99,7 @@ export default {
   e_zoom: "Dugme za detalje",
   e_include_covers: "Garažna vrata i kapije (samo čitanje)",
   e_show_journal: "Kartica Dnevnik",
+  e_columns: "Kolone",
   e_illustration_theme: "Tema ilustracije",
   theme_auto: "Automatski: noć uz tamnu temu, dan uz svetlu",
   theme_day: "Dan",
@@ -111,4 +112,5 @@ export default {
   h_handle: "Senzor koji javlja otvoreno, na kip ili zatvoreno",
   h_zoom: "Dugme gore desno koje prelazi sa mini kartice na celu i nazad",
   h_include_covers: "Zastori klasa garaža i kapija, nacrtani bez komandi",
+  h_columns: "Najviše otvora po redu (podrazumevano 2); manje na uskoj kartici",
 };
