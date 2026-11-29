@@ -65,7 +65,7 @@ export const load = () => {
   vm.createContext(sandbox);
   return vm.runInContext(
     `${source}
-    ({ STRINGS, TYPES, ALL_TYPES, SCENES, typeOf, posOf, lockOf, itemOf, statusOf, autoEntities, spansOf, dayOf, openingSvg, toForm, fromForm, relatedOf,
+    ({ STRINGS, TYPES, ALL_TYPES, SCENES, typeOf, posOf, lockOf, itemOf, statusOf, autoEntities, gridColumns, spansOf, dayOf, openingSvg, toForm, fromForm, relatedOf,
        OpeningCard: customElements.get("opening-card"), OpeningMiniCard: customElements.get("opening-mini-card"),
        OpeningOverviewCard: customElements.get("opening-overview-card"), OpeningJournalCard: customElements.get("opening-journal-card"),
        editors: ["opening-card-editor", "opening-mini-card-editor", "opening-overview-card-editor", "opening-journal-card-editor"].map((n) => customElements.get(n)),

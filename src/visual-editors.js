@@ -58,6 +58,7 @@ export const LIST_FIELDS = (overview) => [
   { name: "title", selector: { text: {} } },
   { name: "entities", selector: { entity: { domain: ["binary_sensor", "sensor", "cover"], multiple: true } } },
   { name: "open_alert", selector: { number: { min: 0, max: 1440, mode: "box", unit_of_measurement: "min" } } },
+  ...(overview ? [{ name: "columns", selector: { number: { min: 1, max: 6, mode: "slider" } } }] : []),
   { type: "grid", name: "", schema: [...(overview ? ["show_journal"] : []), "include_covers"].map((name) => ({ name, selector: { boolean: {} } })) },
 ];
 export const COMMON_FIELDS = (tr) => [

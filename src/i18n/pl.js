@@ -99,6 +99,7 @@ export default {
   e_zoom: "Przycisk szczegółów",
   e_include_covers: "Bramy garażowe i bramy (tylko odczyt)",
   e_show_journal: "Karta Dziennik",
+  e_columns: "Kolumny",
   e_illustration_theme: "Motyw ilustracji",
   theme_auto: "Automatycznie: noc przy ciemnym motywie, dzień przy jasnym",
   theme_day: "Dzień",
@@ -111,4 +112,5 @@ export default {
   h_handle: "Czujnik zgłaszający otwarte, uchylone lub zamknięte",
   h_zoom: "Przycisk w prawym górnym rogu, który przełącza mini kartę na pełną i z powrotem",
   h_include_covers: "Osłony klas brama garażowa i brama, rysowane bez sterowania",
+  h_columns: "Najwyżej tyle otworów w wierszu (domyślnie 2); mniej na wąskiej karcie",
 };

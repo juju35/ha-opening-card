@@ -13,6 +13,11 @@ import { dayBar } from "./opening-card-2.js";
 
 export const FILTERS = ["all", "open", "unlocked", "alert"];
 export const FILTER_CLS = { all: "", open: "active", unlocked: "warn", alert: "crit" };
+// The overview's `columns` option: a whole number from 1 to 6, or null (two columns, the default).
+export const gridColumns = (v) => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 1 ? Math.min(n, 6) : null;
+};
 export const matches = (it, f) =>
   f === "all" || (f === "open" && isAjar(it.pos)) || (f === "unlocked" && it.lockState === "unlocked") || (f === "alert" && (it.st.alert || it.st.cls === "crit"));
 
@@ -150,7 +155,9 @@ export class OpeningOverviewCard extends OpeningListBase {
         <div class="dtxt"><span class="dname">${esc(it.name)}</span><span class="dstate">${esc(this._since(it.st))}</span>${it.readOnly ? `<span class="ro">${esc(this._t("read_only"))}</span>` : ""}</div></div>`,
       )
       .join("");
-    return `<div class="content"><div class="filters">${filters}</div>${shown.length ? `<div class="grid">${doors}</div>` : `<div class="empty">${esc(this._t("nothing"))}</div>`}</div>`;
+    const cols = gridColumns(this._config.columns);
+    const grid = cols ? `<div class="grid cols" style="--oc-cols: ${cols}">` : `<div class="grid">`;
+    return `<div class="content"><div class="filters">${filters}</div>${shown.length ? `${grid}${doors}</div>` : `<div class="empty">${esc(this._t("nothing"))}</div>`}</div>`;
   }
 }
 

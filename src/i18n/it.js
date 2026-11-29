@@ -99,6 +99,7 @@ export default {
   e_zoom: "Pulsante dettaglio",
   e_include_covers: "Porte del garage e cancelli (sola lettura)",
   e_show_journal: "Scheda Diario",
+  e_columns: "Colonne",
   e_illustration_theme: "Tema dell'illustrazione",
   theme_auto: "Automatico: notte con un tema scuro, giorno con un tema chiaro",
   theme_day: "Giorno",
@@ -111,4 +112,5 @@ export default {
   h_handle: "Un sensore che indica aperto, a ribalta o chiuso",
   h_zoom: "Pulsante in alto a destra che passa dalla mini scheda alla scheda completa e ritorno",
   h_include_covers: "Coperture delle classi garage e cancello, disegnate senza i loro comandi",
+  h_columns: "Aperture per riga al massimo (2 di default); meno su una scheda stretta",
 };

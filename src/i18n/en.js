@@ -99,6 +99,7 @@ export default {
   e_zoom: "Detail button",
   e_include_covers: "Garage doors and gates (read only)",
   e_show_journal: "Journal tab",
+  e_columns: "Columns",
   e_illustration_theme: "Illustration theme",
   theme_auto: "Automatic: night with a dark theme, day with a light theme",
   theme_day: "Day",
@@ -111,4 +112,5 @@ export default {
   h_handle: "A sensor reporting open, tilted or closed",
   h_zoom: "Button at the top right that switches the mini card to the full card and back",
   h_include_covers: "Covers of the garage and gate classes, drawn without their controls",
+  h_columns: "Most openings per row (2 by default); fewer on a narrow card",
 };
