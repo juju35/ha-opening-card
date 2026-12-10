@@ -46,7 +46,7 @@ export class OpeningCard extends OpeningBase {
       title: it.name,
       sub: this._subtitle(it),
       cls: it.st.cls,
-      icon: typeIcon(it.type, isAjar(it.pos)),
+      icon: it.st.vib ? ICONS.vibrate : typeIcon(it.type, isAjar(it.pos)),
       pill: this._t(it.st.key),
       scenes: this._scene(it),
       zoom: this._zoom(),
@@ -59,7 +59,7 @@ export class OpeningCard extends OpeningBase {
     if (!c.entity) return this._error(this._t("no_entity"));
     const [it] = this._items();
     if (!it.s) return this._error(this._t("not_found", { entity: c.entity }));
-    this._syncClock(isAjar(it.pos) || c.show_history !== false);
+    this._syncClock(isAjar(it.pos) || it.vib || c.show_history !== false);
     return `<style>${BASE_STYLE}${SCENE_STYLE}${BANNER_STYLE}${BODY_STYLE}${DIALOG_STYLE}</style>
       <ha-card>${this._header(it)}${this._body(it)}</ha-card>`;
   }
@@ -118,13 +118,12 @@ export class OpeningCard extends OpeningBase {
     return out;
   }
 
-  // The vibration sensor: Detected while it reports one, else Calm, with the time it last changed. A neutral tile,
-  // like the doorbell's: a vibration changes neither the opening's status nor its colors.
+  // The vibration sensor: Detected (amber) while it reports one, else Calm with the time it last moved.
   _vibration(it) {
     const s = it.vs;
     if (s.state === "unavailable" || s.state === "unknown") return this._tile("k_vibration", this._t("s_unavailable"), "idle", ICONS.vibrate, it.vibration);
     const value = it.vib ? this._t("v_detected") : this._t("v_calm");
-    return this._tile("k_vibration", `${value} · ${this._when(s)}`, "idle", ICONS.vibrate, it.vibration);
+    return this._tile("k_vibration", `${value} · ${this._when(s)}`, it.vib ? "warn" : "ok", ICONS.vibrate, it.vibration);
   }
 
   // The time of the last ring: an event entity's state is its time, a binary sensor's last change.
@@ -207,7 +206,7 @@ export class OpeningCard extends OpeningBase {
 }
 
 // The day bar: open spans in blue (the ongoing one red during an alert), unlocked spans in light amber, vibrations
-// as short ticks in the color of the time-now line, the time now.
+// as amber ticks on top, the time now.
 export const dayBar = (d, start, now, alert, thin = false) => {
   const span = 86400000;
   const pct = (ms) => (((ms - start) / span) * 100).toFixed(2);

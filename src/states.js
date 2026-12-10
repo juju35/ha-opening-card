@@ -115,6 +115,8 @@ export const statusOf = (it, now = Date.now()) => {
     return { cls: alert ? "crit" : "active", key: it.pos === "tilt" ? "s_tilted" : "s_open", alert, min };
   }
   if (it.pos === "closed") {
+    // A closed opening shaken (knocked, forced): amber, since the vibration started. An open one keeps its state.
+    if (it.vib) return { cls: "warn", key: "s_vibration", vib: true, min: minutesSince(it.vs.last_changed, now) };
     // Locked or unlocked: since the lock changed, not the contact (a door closed at 8:00 and locked at 11:58).
     const lmin = it.lockSince ? minutesSince(it.lockSince, now) : min;
     if (it.lockState === "unlocked") return { cls: "warn", key: "s_unlocked", min: lmin };
@@ -124,9 +126,10 @@ export const statusOf = (it, now = Date.now()) => {
   return { cls: "idle", key: "s_unknown", min: 0 };
 };
 
-// Overview order: alerts first, then what is open, unlocked, and the rest, by name.
+// Overview order: alerts first, then a vibration, what is open, unlocked, and the rest, by name.
 export const RANK = { crit: 0, active: 1, warn: 2, idle: 3, ok: 4 };
-export const byStatus = (a, b) => RANK[a.st.cls] - RANK[b.st.cls] || a.name.localeCompare(b.name);
+export const rankOf = (st) => (st.vib ? 0.5 : RANK[st.cls]);
+export const byStatus = (a, b) => rankOf(a.st) - rankOf(b.st) || a.name.localeCompare(b.name);
 
 // Every door, window and opening sensor (and the garage doors and gates, read only), hidden ones aside.
 export const OPENING_CLASSES = new Set(["door", "window", "opening", "garage_door"]);

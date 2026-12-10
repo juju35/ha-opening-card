@@ -92,7 +92,7 @@ export const vibMarks = (type) => {
 
 // The picture of an opening: its type, its position as a class (open, tilt, closed) and, when it is open, a slow
 // sway of the leaf. `tripped` lights a breaker red on an electrical panel; `vibrating` (a vibration sensor on)
-// shakes a closed leaf in short bursts, between marks in the picture's own colors. `crop` frames the opening itself (a thumbnail),
+// shakes a closed leaf in short bursts, between amber marks. `crop` frames the opening itself (a thumbnail),
 // without the facade around it.
 export const openingSvg = (type, pos, { tripped = false, vibrating = false, crop = false } = {}) =>
   `<svg class="op op-${type} ${pos}${isAjar(pos) ? " sway" : ""}${tripped ? " tripped" : ""}${vibrating ? " vib" : ""}" viewBox="${crop ? "12 10 96 74" : "0 0 120 84"}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">${(SCENES[type] || SCENES.entry)()}${vibrating ? vibMarks(type) : ""}</svg>`;
@@ -139,8 +139,8 @@ export const SCENE_STYLE = `
   @keyframes op-tilt { from { transform: scaleY(.8); } to { transform: scaleY(.84); } }
   /* A vibration: a closed leaf trembles in short bursts (an open one already stirs), the marks pulse with them;
      one cycle every 2 s, the length of the GIF, so that it loops without a jump. */
-  .op .vibm { fill: none; stroke: var(--vib, var(--metal)); stroke-width: 1.8; stroke-linecap: round; animation: op-vibm 2s ease-out infinite; }
-  .night .op .vibm { --vib: var(--light); }
+  .op .vibm { fill: none; stroke: var(--vib, #f59e0b); stroke-width: 1.8; stroke-linecap: round; animation: op-vibm 2s ease-out infinite; }
+  .night .op .vibm { --vib: #fbbf24; }
   .op.vib:not(.sway) .sx, .op.vib:not(.sway) .sy, .op.vib:not(.sway) .tx { animation: op-shake 2s linear infinite; }
   @keyframes op-shake {
     0%, 36%, 100% { transform: translateX(0); } 6%, 18%, 30% { transform: translateX(-.9px); } 12%, 24% { transform: translateX(.9px); }
