@@ -10,6 +10,8 @@
 - Overview tabs as on the other ha-* cards with tabs: plain text over a divider, the open one underlined in the accent color.
 - Overview tiles, Journal summaries and the alert line have the 10 px corner radius shared by the ha-* cards.
 - The unlock / open confirmation popup is laid over the card itself, at its top (its style rule never matched, so it could be placed against the page).
+- Translations: a card built before being attached to the page (a masonry or cached view, a cold start of the mobile app) is redrawn in its language once the language file has loaded, instead of staying in English; a language file that fails to load is fetched again (after 1, 2, 4, 8 and 16 s); the language picked in Home Assistant is fetched early, even before the page's language is set.
+- Visual editor: the field names, helpers and option labels are translated again once the language file has loaded (they stayed in English after a first render).
 
 ## 1.1.0 - 2026-11-29
 

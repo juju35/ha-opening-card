@@ -400,3 +400,32 @@ test("vibration: the overview counts it in its pill and puts it right after the 
   await tick();
   assert.doesNotMatch(html(plainCard), /Last vibration/);
 });
+
+test("visual editor: schema, labels and helpers set again once the language's translations are in", () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...oc.STRINGS.fr };
+  for (const k of Object.keys(fr)) oc.STRINGS.fr[k] = oc.STRINGS.en[k];
+  try {
+    const ed = new oc.editors[0]();
+    const config = { type: "custom:opening-card", language: "fr" };
+    ed.setConfig(config);
+    ed.hass = makeHass();
+    const form = ed._form;
+    const [schema, label, helper] = [form.schema, form.computeLabel, form.computeHelper];
+    assert.equal(label({ name: "language" }), oc.STRINGS.en.e_language);
+    Object.assign(oc.STRINGS.fr, fr);
+    // The redraw the translations loader asks for once the file is in.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.notEqual(form.computeHelper, helper);
+    assert.ok(JSON.stringify(form.schema).includes(JSON.stringify(fr.type_auto)));
+    assert.equal(form.computeLabel({ name: "language" }), fr.e_language);
+    // Nothing changed: the schema is not set again.
+    const again = form.schema;
+    ed.hass = makeHass();
+    assert.equal(form.schema, again);
+  } finally {
+    Object.assign(oc.STRINGS.fr, fr);
+  }
+});

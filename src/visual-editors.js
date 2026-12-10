@@ -117,8 +117,6 @@ export class OpeningEditorBase extends HTMLElement {
     if (!this._hass || !this._config) return;
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      this._form.computeLabel = (s) => t(this._hass, this._config, `e_${s.name}`);
-      this._form.computeHelper = (s) => (STRINGS.en[`h_${s.name}`] ? t(this._hass, this._config, `h_${s.name}`) : undefined);
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
         const config = fromForm(ev.detail.value, this._config);
@@ -132,11 +130,17 @@ export class OpeningEditorBase extends HTMLElement {
       this._formConfig = this._config;
       this._form.data = toForm(this._config);
     }
-    const l = lang(this._hass, this._config);
-    if (this._schemaLang !== l) {
-      this._schemaLang = l;
-      const tr = (k) => t(this._hass, this._config, k);
-      this._form.schema = [...this._fields(tr), ...COMMON_FIELDS(tr)];
+    // The schema carries translated option labels: it is set again when they change too, e.g. once the language's
+    // translations have loaded after a first render in English, with new label and helper functions so that the
+    // field names and helpers are translated again as well.
+    const tr = (k) => t(this._hass, this._config, k);
+    const schema = [...this._fields(tr), ...COMMON_FIELDS(tr)];
+    const schemaKey = JSON.stringify([lang(this._hass, this._config), schema, tr("e_entity"), tr("h_open_alert")]);
+    if (schemaKey !== this._schemaKey) {
+      this._schemaKey = schemaKey;
+      this._form.computeLabel = (s) => t(this._hass, this._config, `e_${s.name}`);
+      this._form.computeHelper = (s) => (STRINGS.en[`h_${s.name}`] ? t(this._hass, this._config, `h_${s.name}`) : undefined);
+      this._form.schema = schema;
     }
   }
 }
