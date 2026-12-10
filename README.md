@@ -40,7 +40,7 @@ The cards read standard entities only (`binary_sensor` of the `door`, `window`, 
 - The picture **opens with the contact**, animated as it happens: the leaf swings on its hinges, the patio door slides, the sash tilts, the flap swings; while open it stirs gently in the draught, and the room behind lights up warm. Night picture with a dark Home Assistant theme
 - **Lock**: its state on a tile, how long it has been locked or unlocked, and its buttons — *Lock*, *Unlock* and *Open* (unlatch, for the locks that support it), unlocking and opening asking first in a popup at the top of the card; no *Lock* nor *Open* while the door stands open. The lock of the sensor's own device is used when none is set
 - **Window handle** (a sensor reporting open / tilted / closed): a tilted window is drawn tilted and said *Tilted*
-- **Vibration** (optional, `vibration`): a vibration sensor paired with the opening — a closed door or window being shaken (knocked, forced) turns amber with a *Vibration* pill, its picture trembles between amber marks, a tile gives the last vibration, and every vibration of the day shows as an amber tick on the timeline and in the Journal
+- **Vibration** (optional, `vibration`): a vibration sensor paired with the opening — a closed door or window being shaken (knocked, forced) turns amber with a *Vibration* pill, its picture trembles between amber marks, a tile gives the last vibration, and every vibration of the day shows as an amber dot on the timeline and in the Journal
 - **Open-too-long alert**: an opening open longer than `open_alert` minutes (10 by default) turns red, its icon pulses and a line says for how long
 - **Today's timeline**: every opening of the day on a 24-hour bar (the unlocked time in amber), with their number and total open time, read from Home Assistant's history
 - Tiles for the **doorbell** (time of the last ring, from an `event` or a `binary_sensor`), the **battery** (the sensor's own device's, found on its own), the **heating** (*Paused* when it went off after the window opened), the **pet** (inside or outside, for a pet flap), the **breakers** and the **power** of an electrical panel (a tripped breaker lights red in the picture; one offline is not counted as tripped)
@@ -195,7 +195,7 @@ open_alert: 15
 | `power` | card, mini | — | A power sensor, for an electrical panel (W shown in kW from 1000 W) |
 | `breakers` | card, mini | — | **YAML only.** The breakers of an electrical panel (`switch` or `binary_sensor`, on = on): how many are on (among those reporting), and a tripped one (off) lights red in the picture; an unavailable one is not counted |
 | `pet` | card, mini | — | A pet presence (`binary_sensor` on = inside, or `device_tracker`), for a pet flap |
-| `vibration` | all | — | A vibration `binary_sensor` (on = vibration, e.g. the `vibration` class): while it reports one, a closed opening turns amber (*Vibration*, right after the alerts in the overview, counted in its pill) and its picture trembles; an open one keeps its state. A tile gives *Detected* or *Calm* with the time, and the day's vibrations are amber ticks on the timeline and in the Journal (*Last vibration*) |
+| `vibration` | all | — | A vibration `binary_sensor` (on = vibration, e.g. the `vibration` class): while it reports one, a closed opening turns amber (*Vibration*, right after the alerts in the overview, counted in its pill) and its picture trembles; an open one keeps its state. A tile gives *Detected* or *Calm* with the time, and the day's vibrations are amber dots on the timeline and in the Journal (*Last vibration*) |
 | `open_alert` | all | `10` | Minutes after which an open opening turns into an alert (red, pulsing icon, alert line); `0` turns the alert off |
 | `show_history` | card, mini | `true` | Today's timeline (number of openings, total open time, 24-hour bar) |
 | `confirm` | card, mini | `true` | Ask in a popup before unlocking or opening (unlatching) the lock; locking never asks |
@@ -238,7 +238,7 @@ The electrical panel with its breakers (one tripped, lit red in the picture) and
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/card-panel.png" alt="opening card of an electrical panel" width="420"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/card-panel-dark.png" alt="opening card of an electrical panel, dark" width="420"> |
 
-A closed window being shaken, with its vibration sensor: amber header and *Vibration* pill, the picture trembling between amber marks, the vibration tile, and the day's vibrations as amber ticks on the timeline:
+A closed window being shaken, with its vibration sensor: amber header and *Vibration* pill, the picture trembling between amber marks, the vibration tile, and the day's vibrations as amber dots on the timeline:
 
 | Light | Dark |
 |---|---|
@@ -294,7 +294,7 @@ With vibration sensors: the shaken window comes right after the alerts, the head
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-vibration.png" alt="opening overview card with a vibration" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-vibration-dark.png" alt="opening overview card with a vibration, dark" width="480"> |
 
-Its Journal tab: the day's vibrations as amber ticks on each bar, and the last vibration of the day:
+Its Journal tab: the day's vibrations as amber dots on each bar, and the last vibration of the day:
 
 | Light | Dark |
 |---|---|

@@ -139,8 +139,7 @@ export const SCENE_STYLE = `
   @keyframes op-tilt { from { transform: scaleY(.8); } to { transform: scaleY(.84); } }
   /* A vibration: a closed leaf trembles in short bursts (an open one already stirs), the marks pulse with them;
      one cycle every 2 s, the length of the GIF, so that it loops without a jump. */
-  .op .vibm { fill: none; stroke: var(--vib, #f59e0b); stroke-width: 1.8; stroke-linecap: round; animation: op-vibm 2s ease-out infinite; }
-  .night .op .vibm { --vib: #fbbf24; }
+  .op .vibm { fill: none; stroke: var(--oc-warn, #ffa600); stroke-width: 1.8; stroke-linecap: round; animation: op-vibm 2s ease-out infinite; }
   .op.vib:not(.sway) .sx, .op.vib:not(.sway) .sy, .op.vib:not(.sway) .tx { animation: op-shake 2s linear infinite; }
   @keyframes op-shake {
     0%, 36%, 100% { transform: translateX(0); } 6%, 18%, 30% { transform: translateX(-.9px); } 12%, 24% { transform: translateX(.9px); }

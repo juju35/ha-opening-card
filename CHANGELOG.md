@@ -3,7 +3,13 @@
 ## 1.2.0 - 2026-12-10
 
 ### Features
-- New `vibration` option (every card, also in the visual editor of the full and mini cards, and on each opening of the overview and journal lists): a vibration `binary_sensor` paired with the opening. While it reports a vibration, a closed opening turns amber with a *Vibration* pill and icon, its picture trembles in short bursts between amber marks, and a tile shows *Detected* or *Calm* with the time; an open one keeps its state. The overview puts it right after the alerts and counts the vibrations in its header pill; the day's vibrations are amber ticks on the timeline and the Journal bars, and the Journal shows the last vibration of the day (#20).
+- New `vibration` option (every card, also in the visual editor of the full and mini cards, and on each opening of the overview and journal lists): a vibration `binary_sensor` paired with the opening. While it reports a vibration, a closed opening turns amber with a *Vibration* pill and icon, its picture trembles in short bursts between amber marks, and a tile shows *Detected* or *Calm* with the time; an open one keeps its state. The overview puts it right after the alerts and counts the vibrations in its header pill; the day's vibrations are amber dots on the timeline and the Journal bars, and the Journal shows the last vibration of the day (#20).
+
+### Fixes
+- Buttons follow the ha-* charter (as ha-cover-card): no filled face, a 1 px outline, the main one (the popup's confirm button) outlined and written in the accent color; same size as before.
+- Overview tabs as on the other ha-* cards with tabs: plain text over a divider, the open one underlined in the accent color.
+- Overview tiles, Journal summaries and the alert line have the 10 px corner radius shared by the ha-* cards.
+- The unlock / open confirmation popup is laid over the card itself, at its top (its style rule never matched, so it could be placed against the page).
 
 ## 1.1.0 - 2026-11-29
 
