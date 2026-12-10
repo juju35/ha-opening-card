@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 - 2026-12-10
+
+### Features
+- New `vibration` option (every card, also in the visual editor of the full and mini cards, and on each opening of the overview and journal lists): a vibration `binary_sensor` paired with the opening. While it reports a vibration, a closed opening turns amber with a *Vibration* pill and icon, its picture trembles in short bursts between amber marks, and a tile shows *Detected* or *Calm* with the time; an open one keeps its state. The overview puts it right after the alerts and counts the vibrations in its header pill; the day's vibrations are amber ticks on the timeline and the Journal bars, and the Journal shows the last vibration of the day (#20).
+
 ## 1.1.0 - 2026-11-29
 
 ### Features

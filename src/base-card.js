@@ -47,7 +47,7 @@ export class OpeningBase extends HTMLElement {
     if (!h || !this._config) return null;
     const ids = this._entries().flatMap((e) => {
       const it = itemOf(h, e, this._config);
-      return [it.id, it.lock, it.handle, it.doorbell, it.battery, it.climate, it.power, it.pet, ...it.breakers];
+      return [it.id, it.lock, it.handle, it.doorbell, it.battery, it.climate, it.power, it.pet, it.vibration, ...it.breakers];
     });
     return [h.language, h.locale, h.themes?.darkMode, h.entities, ...ids.map((id) => id && h.states[id])];
   }
@@ -109,6 +109,11 @@ export class OpeningBase extends HTMLElement {
   _since(st) {
     const state = this._t(st.key);
     return st.min < 1 ? this._t("state_now", { state }) : this._t("state_for", { state, d: this._dur(st.min) });
+  }
+
+  // "1 vibration", "3 vibrations".
+  _vibCount(n) {
+    return n === 1 ? this._t("one_vibration") : this._t("n_vibrations", { n });
   }
 
   _entries() {
@@ -193,7 +198,7 @@ export class OpeningBase extends HTMLElement {
   }
 
   _historyIds(items) {
-    return items.flatMap((i) => [i.id, i.lock].filter(Boolean));
+    return items.flatMap((i) => [i.id, i.lock, i.vibration].filter(Boolean));
   }
 
   // ---- The banner -----------------------------------------------------------
@@ -217,11 +222,11 @@ export class OpeningBase extends HTMLElement {
   }
 
   _scene(it, small = false) {
-    return `<div class="bv${small ? " small" : ""}">${openingSvg(it.type, it.pos, { tripped: this._tripped(it) > 0 })}</div>`;
+    return `<div class="bv${small ? " small" : ""}">${openingSvg(it.type, it.pos, { tripped: this._tripped(it) > 0, vibrating: it.vib })}</div>`;
   }
 
   _thumb(it, cls = "") {
-    return `<div class="thumb ${cls}">${openingSvg(it.type, it.pos, { tripped: this._tripped(it) > 0, crop: true })}</div>`;
+    return `<div class="thumb ${cls}">${openingSvg(it.type, it.pos, { tripped: this._tripped(it) > 0, vibrating: it.vib, crop: true })}</div>`;
   }
 
   // Breakers reporting off; one unavailable or unknown (a module offline) is not counted as tripped.

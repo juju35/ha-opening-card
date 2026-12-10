@@ -47,6 +47,7 @@ export const SINGLE_FIELDS = (tr, mini) => [
   entityField("climate", "climate"),
   entityField("power", "sensor"),
   entityField("pet", ["binary_sensor", "device_tracker"]),
+  entityField("vibration", "binary_sensor"),
   { name: "open_alert", selector: { number: { min: 0, max: 1440, mode: "box", unit_of_measurement: "min" } } },
   {
     type: "grid",

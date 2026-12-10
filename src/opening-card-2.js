@@ -46,7 +46,7 @@ export class OpeningCard extends OpeningBase {
       title: it.name,
       sub: this._subtitle(it),
       cls: it.st.cls,
-      icon: typeIcon(it.type, isAjar(it.pos)),
+      icon: it.st.vib ? ICONS.vibrate : typeIcon(it.type, isAjar(it.pos)),
       pill: this._t(it.st.key),
       scenes: this._scene(it),
       zoom: this._zoom(),
@@ -59,7 +59,7 @@ export class OpeningCard extends OpeningBase {
     if (!c.entity) return this._error(this._t("no_entity"));
     const [it] = this._items();
     if (!it.s) return this._error(this._t("not_found", { entity: c.entity }));
-    this._syncClock(isAjar(it.pos) || c.show_history !== false);
+    this._syncClock(isAjar(it.pos) || it.vib || c.show_history !== false);
     return `<style>${BASE_STYLE}${SCENE_STYLE}${BANNER_STYLE}${BODY_STYLE}${DIALOG_STYLE}</style>
       <ha-card>${this._header(it)}${this._body(it)}</ha-card>`;
   }
@@ -92,6 +92,7 @@ export class OpeningCard extends OpeningBase {
       const key = ls === "locked" ? "s_locked" : ls === "unlocked" ? "s_unlocked" : ls === "jammed" ? "s_jammed" : "s_unavailable";
       out.push(this._tile("k_lock", this._t(key), cls, ls === "locked" ? ICONS.lock : ls === "jammed" ? ICONS.jammed : ICONS.unlock, it.lock));
     }
+    if (it.vs) out.push(this._vibration(it));
     const pet = it.pet && h.states[it.pet];
     if (pet) {
       const inside = ["on", "home"].includes(pet.state);
@@ -115,6 +116,14 @@ export class OpeningCard extends OpeningBase {
       out.push(this._tile("k_battery", Number.isFinite(pct) ? `${Math.round(pct)} %` : this._t("s_unknown"), cls, ICONS.battery, it.battery));
     }
     return out;
+  }
+
+  // The vibration sensor: Detected (amber) while it reports one, else Calm with the time it last moved.
+  _vibration(it) {
+    const s = it.vs;
+    if (s.state === "unavailable" || s.state === "unknown") return this._tile("k_vibration", this._t("s_unavailable"), "idle", ICONS.vibrate, it.vibration);
+    const value = it.vib ? this._t("v_detected") : this._t("v_calm");
+    return this._tile("k_vibration", `${value} · ${this._when(s)}`, it.vib ? "warn" : "ok", ICONS.vibrate, it.vibration);
   }
 
   // The time of the last ring: an event entity's state is its time, a binary sensor's last change.
@@ -153,10 +162,11 @@ export class OpeningCard extends OpeningBase {
     const now = Date.now();
     const start = startOfDay(now);
     const d = dayOf(hist, it, start, now);
-    const head =
+    const opened =
       d.count === 0 && !d.spans.length
         ? this._t("no_opening")
         : this._t(d.count === 1 ? "one_opening" : "n_openings", { n: d.count, d: this._dur(Math.max(1, d.total)) });
+    const head = d.vibCount ? `${opened} · ${this._vibCount(d.vibCount)}` : opened;
     return `<div class="day"><div class="dayhead"><b>${esc(this._t("today"))}</b><span>${esc(head)}</span></div>
       ${dayBar(d, start, now, it.st.alert)}${this._axis()}</div>`;
   }
@@ -195,11 +205,13 @@ export class OpeningCard extends OpeningBase {
   }
 }
 
-// The day bar: open spans in blue (the ongoing one red during an alert), unlocked spans in amber, the time now.
+// The day bar: open spans in blue (the ongoing one red during an alert), unlocked spans in light amber, vibrations
+// as amber ticks on top, the time now.
 export const dayBar = (d, start, now, alert, thin = false) => {
   const span = 86400000;
   const pct = (ms) => (((ms - start) / span) * 100).toFixed(2);
   const seg = ([a, b], cls) => `<span class="seg ${cls}" style="left:${pct(a)}%;width:${(((b - a) / span) * 100).toFixed(2)}%"></span>`;
   const open = d.spans.map((s, i) => seg(s, alert && i === d.spans.length - 1 && s[1] >= now ? "crit" : ""));
-  return `<div class="bar${thin ? " thin" : ""}" aria-hidden="true">${d.unlocked.map((s) => seg(s, "unl")).join("")}${open.join("")}<span class="now" style="left:${pct(now)}%"></span></div>`;
+  const vib = (d.vib || []).map((s) => seg(s, "vib")).join("");
+  return `<div class="bar${thin ? " thin" : ""}" aria-hidden="true">${d.unlocked.map((s) => seg(s, "unl")).join("")}${open.join("")}${vib}<span class="now" style="left:${pct(now)}%"></span></div>`;
 };

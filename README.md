@@ -40,13 +40,14 @@ The cards read standard entities only (`binary_sensor` of the `door`, `window`, 
 - The picture **opens with the contact**, animated as it happens: the leaf swings on its hinges, the patio door slides, the sash tilts, the flap swings; while open it stirs gently in the draught, and the room behind lights up warm. Night picture with a dark Home Assistant theme
 - **Lock**: its state on a tile, how long it has been locked or unlocked, and its buttons — *Lock*, *Unlock* and *Open* (unlatch, for the locks that support it), unlocking and opening asking first in a popup at the top of the card; no *Lock* nor *Open* while the door stands open. The lock of the sensor's own device is used when none is set
 - **Window handle** (a sensor reporting open / tilted / closed): a tilted window is drawn tilted and said *Tilted*
+- **Vibration** (optional, `vibration`): a vibration sensor paired with the opening — a closed door or window being shaken (knocked, forced) turns amber with a *Vibration* pill, its picture trembles between amber marks, a tile gives the last vibration, and every vibration of the day shows as an amber tick on the timeline and in the Journal
 - **Open-too-long alert**: an opening open longer than `open_alert` minutes (10 by default) turns red, its icon pulses and a line says for how long
 - **Today's timeline**: every opening of the day on a 24-hour bar (the unlocked time in amber), with their number and total open time, read from Home Assistant's history
 - Tiles for the **doorbell** (time of the last ring, from an `event` or a `binary_sensor`), the **battery** (the sensor's own device's, found on its own), the **heating** (*Paused* when it went off after the window opened), the **pet** (inside or outside, for a pet flap), the **breakers** and the **power** of an electrical panel (a tripped breaker lights red in the picture; one offline is not counted as tripped)
-- **Illustrated header** (90 px, all cards): the opening drawn on a facade, standing on a pavement strip, the round icon and the status pill in the state color — green closed or locked, amber unlocked, blue open, red alert or unavailable
+- **Illustrated header** (90 px, all cards): the opening drawn on a facade, standing on a pavement strip, the round icon and the status pill in the state color — green closed or locked, amber unlocked or shaken (vibration), blue open, red alert or unavailable
 - **Mini card**: the illustrated header alone, with a detail button at the top right that unfolds the full card; a click elsewhere folds it back
-- **Overview**: every door and window (all the door, window and opening sensors when no list is given, garage doors and gates read only), alerts first, with **filters** (All, Open, Unlocked, Alerts), a **Journal** tab and a `columns` option for wide cards
-- **Journal**: one 24-hour bar per opening, the longest and the last opening of the day — as a tab of the overview or a card of its own
+- **Overview**: every door and window (all the door, window and opening sensors when no list is given, garage doors and gates read only), alerts first, then vibrations, with **filters** (All, Open, Unlocked, Alerts), a **Journal** tab and a `columns` option for wide cards
+- **Journal**: one 24-hour bar per opening, the longest and the last opening of the day (and the last vibration, when an opening has a vibration sensor) — as a tab of the overview or a card of its own
 - Click a tile, an opening or the picture to open the Home Assistant more-info dialog
 - Visual editor for the four cards (no YAML needed); options left at their default stay out of the YAML
 - Keyboard and screen readers: every clickable element reachable and named; `prefers-reduced-motion` honoured
@@ -114,7 +115,7 @@ Or manually:
 
 ### Visual editor
 
-Edit a dashboard, click **Add card** and search for **Opening**. The full and mini cards start with your first door or window sensor, the overview and journal cards with every one of them. Pick the sensor, its kind, its lock, handle, doorbell, battery, heating, power and pet, the alert delay, the parts to show, the illustration theme and the language. The preview updates live. The breakers of an electrical panel and the per-opening options of the overview are set in YAML (**YAML only** below); the editor keeps them.
+Edit a dashboard, click **Add card** and search for **Opening**. The full and mini cards start with your first door or window sensor, the overview and journal cards with every one of them. Pick the sensor, its kind, its lock, handle, doorbell, battery, heating, power, pet and vibration sensor, the alert delay, the parts to show, the illustration theme and the language. The preview updates live. The breakers of an electrical panel and the per-opening options of the overview are set in YAML (**YAML only** below); the editor keeps them.
 
 ### Minimal
 
@@ -137,6 +138,7 @@ opening_type: entry
 lock: lock.front_door
 doorbell: event.front_doorbell
 battery: sensor.front_door_battery
+vibration: binary_sensor.front_door_vibration
 open_alert: 10
 show_history: true
 confirm: true
@@ -167,7 +169,8 @@ title: Doors and windows
 entities:
   - entity: binary_sensor.front_door
     lock: lock.front_door
-  - binary_sensor.kitchen_window
+  - entity: binary_sensor.kitchen_window
+    vibration: binary_sensor.kitchen_window_vibration
   - entity: binary_sensor.bedroom_window
     handle: sensor.bedroom_window_handle
   - cover.garage_door
@@ -192,12 +195,13 @@ open_alert: 15
 | `power` | card, mini | — | A power sensor, for an electrical panel (W shown in kW from 1000 W) |
 | `breakers` | card, mini | — | **YAML only.** The breakers of an electrical panel (`switch` or `binary_sensor`, on = on): how many are on (among those reporting), and a tripped one (off) lights red in the picture; an unavailable one is not counted |
 | `pet` | card, mini | — | A pet presence (`binary_sensor` on = inside, or `device_tracker`), for a pet flap |
+| `vibration` | all | — | A vibration `binary_sensor` (on = vibration, e.g. the `vibration` class): while it reports one, a closed opening turns amber (*Vibration*, right after the alerts in the overview, counted in its pill) and its picture trembles; an open one keeps its state. A tile gives *Detected* or *Calm* with the time, and the day's vibrations are amber ticks on the timeline and in the Journal (*Last vibration*) |
 | `open_alert` | all | `10` | Minutes after which an open opening turns into an alert (red, pulsing icon, alert line); `0` turns the alert off |
 | `show_history` | card, mini | `true` | Today's timeline (number of openings, total open time, 24-hour bar) |
 | `confirm` | card, mini | `true` | Ask in a popup before unlocking or opening (unlatching) the lock; locking never asks |
 | `zoom` | mini | `true` | Detail button at the top right of the mini card: it unfolds the full card (with the same options, all of them also in the mini card's editor) and folds it back; a click outside the card folds it too. `false` removes the button |
 | `title` | overview, journal | "Openings" | Card title |
-| `entities` | overview, journal | Every door, window and opening sensor | The openings shown: entity ids, or objects with `entity` and its own options (`name`, `opening_type`, `lock`, `handle`, `battery`, `open_alert`) — **YAML only** for the objects. Hidden, disabled and diagnostic entities are left out of the automatic list |
+| `entities` | overview, journal | Every door, window and opening sensor | The openings shown: entity ids, or objects with `entity` and its own options (`name`, `opening_type`, `lock`, `handle`, `battery`, `vibration`, `open_alert`) — **YAML only** for the objects. Hidden, disabled and diagnostic entities are left out of the automatic list |
 | `include_covers` | overview, journal | `true` | With the automatic list, add the garage doors and gates (`cover` of the `garage` and `gate` classes), read only |
 | `show_journal` | overview | `true` | The Journal tab, next to the Openings tab |
 | `columns` | overview | `2` | Most openings per row in the Openings tab, from `1` to `6`; a narrow card shows fewer (a tile stays at least 160 px wide, and one per row under 340 px) |
@@ -234,6 +238,12 @@ The electrical panel with its breakers (one tripped, lit red in the picture) and
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/card-panel.png" alt="opening card of an electrical panel" width="420"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/card-panel-dark.png" alt="opening card of an electrical panel, dark" width="420"> |
 
+A closed window being shaken, with its vibration sensor: amber header and *Vibration* pill, the picture trembling between amber marks, the vibration tile, and the day's vibrations as amber ticks on the timeline:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/card-vibration.png" alt="opening card of a shaken window" width="420"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/card-vibration-dark.png" alt="opening card of a shaken window, dark" width="420"> |
+
 A pet flap with its lock and the cat outside:
 
 | Light | Dark |
@@ -251,6 +261,12 @@ The header alone, with the detail button at the top right:
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/mini-card-window.png" alt="opening mini card of an open window" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/mini-card-window-dark.png" alt="opening mini card of an open window, dark" width="400"> |
+
+A vibration on a closed window:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/mini-card-vibration.png" alt="opening mini card of a shaken window" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/mini-card-vibration-dark.png" alt="opening mini card of a shaken window, dark" width="400"> |
 
 Unfolded with its detail button: the full card, folded back by a click elsewhere:
 
@@ -271,6 +287,18 @@ The Journal tab: the longest and last opening of the day, one 24-hour bar per op
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-journal.png" alt="opening overview card, journal tab" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-journal-dark.png" alt="opening overview card, journal tab, dark" width="480"> |
+
+With vibration sensors: the shaken window comes right after the alerts, the header counts the vibrations:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-vibration.png" alt="opening overview card with a vibration" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-vibration-dark.png" alt="opening overview card with a vibration, dark" width="480"> |
+
+Its Journal tab: the day's vibrations as amber ticks on each bar, and the last vibration of the day:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-vibration-journal.png" alt="opening overview card, journal tab with vibrations" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-vibration-journal-dark.png" alt="opening overview card, journal tab with vibrations, dark" width="480"> |
 
 ### Opening Journal Card
 
@@ -305,6 +333,12 @@ A pet flap swinging:
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/pet-flap.gif" alt="pet flap" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/pet-flap-dark.gif" alt="pet flap, dark" width="400"> |
+
+A closed window shaken (vibration sensor on): the window trembles in short bursts between pulsing amber marks:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/vibration.gif" alt="vibration" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/vibration-dark.gif" alt="vibration, dark" width="400"> |
 
 ## License
 

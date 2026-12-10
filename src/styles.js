@@ -106,6 +106,8 @@ export const BODY_STYLE = `
   .bar .seg { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--oc-active); min-width: 2px; }
   .bar .seg.crit { background: var(--oc-crit); }
   .bar .seg.unl { background: color-mix(in srgb, var(--oc-warn) 45%, transparent); }
+  /* A vibration: a short amber tick over the open spans, set off from them by the card's color. */
+  .bar .seg.vib { background: var(--oc-warn); min-width: 3px; box-shadow: 0 0 0 1px var(--card-background-color, #fff); }
   .bar .now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--primary-text-color, #212121); opacity: .55; }
   .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--secondary-text-color); }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -142,6 +144,8 @@ export const LIST_STYLE = `
         border-radius: 5px; padding: 1px 5px; }
   .empty { font-size: 13px; color: var(--secondary-text-color); }
   .sums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sums.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @container oc-card (max-width: 400px) { .sums.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .sum { border-radius: 14px; padding: 10px 12px; background: var(--secondary-background-color, rgba(127,127,127,.08)); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .sum .k { font-size: 12px; color: var(--secondary-text-color); }
   .sum b { font-size: 18px; font-weight: 600; }

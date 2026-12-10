@@ -26,7 +26,7 @@ for (const [kind, list] of [
 
 test("every distinct animation has its own GIF", () => {
   const files = new Set(gifs.map((g) => g.file));
-  for (const f of ["door-open", "alert", "window-tilt", "pet-flap"]) assert.ok(files.has(f), f);
+  for (const f of ["door-open", "alert", "window-tilt", "pet-flap", "vibration"]) assert.ok(files.has(f), f);
 });
 
 // Only orphans are flagged: a capture just added to the list is rendered and committed by the Screenshots workflow
