@@ -46,9 +46,7 @@ export class OpeningListBase extends OpeningBase {
   _summary(items) {
     const alerts = items.filter((i) => i.st.alert || i.st.cls === "crit").length;
     const open = items.filter((i) => isAjar(i.pos)).length;
-    const vib = items.filter((i) => i.vib).length;
     if (alerts) return { cls: "crit", pill: alerts === 1 ? this._t("one_alert") : this._t("n_alerts", { n: alerts }) };
-    if (vib) return { cls: "warn", vib: true, pill: this._vibCount(vib) };
     if (open) return { cls: "active", pill: this._t("n_open", { n: open }) };
     return { cls: "ok", pill: this._t("all_closed") };
   }
@@ -56,7 +54,7 @@ export class OpeningListBase extends OpeningBase {
   // The banner of a list: its two first openings drawn (alerts and open ones come first).
   _listBanner(items, sub) {
     const sum = this._summary(items);
-    const icon = sum.vib ? ICONS.vibrate : sum.cls === "ok" ? ICONS.home_lock : ICONS.door_open;
+    const icon = sum.cls === "ok" ? ICONS.home_lock : ICONS.door_open;
     const scenes = items
       .slice(0, 2)
       .map((i) => this._scene(i, true))
@@ -97,7 +95,7 @@ export class OpeningListBase extends OpeningBase {
       "active",
     )}${
       anyVib
-        ? sum("last_vibration", lastVib ? this._t("ago", { d: this._dur((now - lastVib.s[0]) / 60000) }) : "—", lastVib ? lastVib.it.name : this._t("no_vibration"), "warn")
+        ? sum("last_vibration", lastVib ? this._t("ago", { d: this._dur((now - lastVib.s[0]) / 60000) }) : "—", lastVib ? lastVib.it.name : this._t("no_vibration"), "idle")
         : ""
     }</div>`;
     const rows = days

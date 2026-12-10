@@ -352,49 +352,47 @@ test("the cards register in the card picker", () => {
   assert.deepEqual(plain(types), ["opening-card", "opening-mini-card", "opening-overview-card", "opening-journal-card"]);
 });
 
-test("vibration: a closed opening shaken turns amber, on every card; an open one keeps its state", async () => {
+test("vibration: the picture trembles and a neutral tile tells it, the opening keeps its status and colors", async () => {
   const h = makeHass({}, { history: true });
   const shaken = { entity: "binary_sensor.living_room_window", vibration: "binary_sensor.living_room_window_vibration" };
   const it = oc.itemOf(h, shaken);
   assert.equal(it.vib, true);
   const st = oc.statusOf(it);
-  assert.equal(st.key, "s_vibration");
-  assert.equal(st.cls, "warn");
-  // Open, or calm: the vibration does not take the status over.
+  assert.equal(st.key, "s_closed");
+  assert.equal(st.cls, "ok");
   assert.equal(oc.statusOf(oc.itemOf(h, { entity: "binary_sensor.office_door", vibration: shaken.vibration })).key, "s_open");
-  assert.equal(oc.statusOf(oc.itemOf(h, { entity: "binary_sensor.front_door", vibration: "binary_sensor.front_door_vibration" })).key, "s_closed");
   const card = newCard(oc.OpeningCard, shaken, h);
   await tick();
   await tick();
   const out = html(card);
-  assert.match(out, /class="badge warn"/);
-  assert.match(out, /Vibration just now/);
+  assert.match(out, /class="badge ok"/);
+  assert.match(out, /class="chip ok" title="Closed"/);
+  assert.match(out, /Closed for 2 h 20 min/);
   assert.match(out, /class="op op-window_double closed vib"[\s\S]*class="vibm"/);
-  assert.match(out, /Vibration<\/div><div class="v">Detected · /);
+  assert.match(out, /class="tile idle"[^>]*living_room_window_vibration[\s\S]*?Vibration<\/div><div class="v">Detected · /);
   assert.match(out, /class="seg vib"/);
   assert.ok(h.ws[0].entity_ids.includes(shaken.vibration));
-  assert.match(html(newCard(oc.OpeningMiniCard, shaken, h)), /class="chip warn"[\s\S]*Vibration[\s\S]*class="vibm"/);
+  const mini = html(newCard(oc.OpeningMiniCard, shaken, h));
+  assert.match(mini, /class="chip ok" title="Closed"[\s\S]*class="vibm"/);
   const calm = html(newCard(oc.OpeningCard, { entity: "binary_sensor.front_door", vibration: "binary_sensor.front_door_vibration" }, h));
   assert.match(calm, /Vibration<\/div><div class="v">Calm · /);
   assert.doesNotMatch(calm, /class="vibm"/);
 });
 
-test("vibration: the overview counts it in its pill and puts it right after the alerts; the journal shows the last one", async () => {
+test("vibration: the overview keeps its pill and order; the journal shows the last vibration", async () => {
   const h = makeHass({}, { history: true });
   const entities = [
-    "binary_sensor.office_door",
     "binary_sensor.front_door",
     { entity: "binary_sensor.living_room_window", vibration: "binary_sensor.living_room_window_vibration" },
   ];
   const card = newCard(oc.OpeningOverviewCard, { entities }, h);
   const out = html(card);
-  assert.match(out, /class="chip warn" title="1 vibration"/);
-  assert.match(out, /<div class="door warn"[^>]*living_room_window[\s\S]*<div class="door active"/);
+  assert.match(out, /class="chip ok" title="All closed"/);
+  assert.match(out, /<div class="door ok"[^>]*front_door[\s\S]*<div class="door ok"[^>]*living_room_window[\s\S]*class="vibm"/);
   click(card, { action: "tab", value: "journal" });
   await tick();
   await tick();
-  assert.match(html(card), /class="sums three"[\s\S]*Last vibration/);
-  // Without any vibration sensor, the journal keeps its two summaries.
+  assert.match(html(card), /class="sums three"[\s\S]*class="sum idle"><span class="k">Last vibration/);
   const plainCard = newCard(oc.OpeningJournalCard, { entities: ["binary_sensor.front_door"] }, makeHass({}, { history: true }));
   await tick();
   await tick();

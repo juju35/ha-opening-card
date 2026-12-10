@@ -106,8 +106,9 @@ export const BODY_STYLE = `
   .bar .seg { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--oc-active); min-width: 2px; }
   .bar .seg.crit { background: var(--oc-crit); }
   .bar .seg.unl { background: color-mix(in srgb, var(--oc-warn) 45%, transparent); }
-  /* A vibration: a short amber tick over the open spans, set off from them by the card's color. */
-  .bar .seg.vib { background: var(--oc-warn); min-width: 3px; box-shadow: 0 0 0 1px var(--card-background-color, #fff); }
+  /* A vibration: a short tick in the color of the time-now line (shorter than it), set off by the card's color. */
+  .bar .seg.vib { top: 3px; bottom: 3px; background: var(--primary-text-color, #212121); opacity: .7; min-width: 3px; border-radius: 2px;
+                  box-shadow: 0 0 0 1px var(--card-background-color, #fff); }
   .bar .now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--primary-text-color, #212121); opacity: .55; }
   .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--secondary-text-color); }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
