@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // Durations, times and today's history
 // ---------------------------------------------------------------------------
-import { isAjar, lockOf, posOf } from "./states.js";
+import { isAjar, lockOf, posOf, vibOn } from "./states.js";
 
 export const startOfDay = (now) => new Date(now).setHours(0, 0, 0, 0);
 
@@ -39,14 +39,18 @@ export const spansOf = (rows, current, start, end, on) => {
 };
 export const contactOn = (state) => isAjar(posOf({ state }));
 export const lockOn = (state) => lockOf({ state }) === "unlocked";
+export const vibrationOn = (state) => vibOn({ state });
 
 // Count (openings started today), total open time and the spans, for one opening.
 export const dayOf = (hist, it, start, now) => {
   const spans = hist ? spansOf(hist[it.id], it.s, start, now, contactOn) : [];
   const unlocked = hist && it.lock ? spansOf(hist[it.lock], it.ls, start, now, lockOn) : [];
+  const vib = hist && it.vibration ? spansOf(hist[it.vibration], it.vs, start, now, vibrationOn) : [];
   return {
     spans,
     unlocked,
+    vib,
+    vibCount: vib.filter(([a]) => a > start).length,
     count: spans.filter(([a]) => a > start).length,
     total: spans.reduce((sum, [a, b]) => sum + (b - a), 0) / 60000,
   };

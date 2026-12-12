@@ -351,3 +351,81 @@ test("the cards register in the card picker", () => {
   const types = oc.window.customCards.map((c) => c.type);
   assert.deepEqual(plain(types), ["opening-card", "opening-mini-card", "opening-overview-card", "opening-journal-card"]);
 });
+
+test("vibration: a closed opening shaken turns amber, on every card; an open one keeps its state", async () => {
+  const h = makeHass({}, { history: true });
+  const shaken = { entity: "binary_sensor.living_room_window", vibration: "binary_sensor.living_room_window_vibration" };
+  const it = oc.itemOf(h, shaken);
+  assert.equal(it.vib, true);
+  const st = oc.statusOf(it);
+  assert.equal(st.key, "s_vibration");
+  assert.equal(st.cls, "warn");
+  // Open, or calm: the vibration does not take the status over.
+  assert.equal(oc.statusOf(oc.itemOf(h, { entity: "binary_sensor.office_door", vibration: shaken.vibration })).key, "s_open");
+  assert.equal(oc.statusOf(oc.itemOf(h, { entity: "binary_sensor.front_door", vibration: "binary_sensor.front_door_vibration" })).key, "s_closed");
+  const card = newCard(oc.OpeningCard, shaken, h);
+  await tick();
+  await tick();
+  const out = html(card);
+  assert.match(out, /class="badge warn"/);
+  assert.match(out, /Vibration just now/);
+  assert.match(out, /class="op op-window_double closed vib"[\s\S]*class="vibm"/);
+  assert.match(out, /Vibration<\/div><div class="v">Detected · /);
+  assert.match(out, /class="seg vib"/);
+  assert.ok(h.ws[0].entity_ids.includes(shaken.vibration));
+  assert.match(html(newCard(oc.OpeningMiniCard, shaken, h)), /class="chip warn"[\s\S]*Vibration[\s\S]*class="vibm"/);
+  const calm = html(newCard(oc.OpeningCard, { entity: "binary_sensor.front_door", vibration: "binary_sensor.front_door_vibration" }, h));
+  assert.match(calm, /Vibration<\/div><div class="v">Calm · /);
+  assert.doesNotMatch(calm, /class="vibm"/);
+});
+
+test("vibration: the overview counts it in its pill and puts it right after the alerts; the journal shows the last one", async () => {
+  const h = makeHass({}, { history: true });
+  const entities = [
+    "binary_sensor.office_door",
+    "binary_sensor.front_door",
+    { entity: "binary_sensor.living_room_window", vibration: "binary_sensor.living_room_window_vibration" },
+  ];
+  const card = newCard(oc.OpeningOverviewCard, { entities }, h);
+  const out = html(card);
+  assert.match(out, /class="chip warn" title="1 vibration"/);
+  assert.match(out, /<div class="door warn"[^>]*living_room_window[\s\S]*<div class="door active"/);
+  click(card, { action: "tab", value: "journal" });
+  await tick();
+  await tick();
+  assert.match(html(card), /class="sums three"[\s\S]*Last vibration/);
+  // Without any vibration sensor, the journal keeps its two summaries.
+  const plainCard = newCard(oc.OpeningJournalCard, { entities: ["binary_sensor.front_door"] }, makeHass({}, { history: true }));
+  await tick();
+  await tick();
+  assert.doesNotMatch(html(plainCard), /Last vibration/);
+});
+
+test("visual editor: schema, labels and helpers set again once the language's translations are in", () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...oc.STRINGS.fr };
+  for (const k of Object.keys(fr)) oc.STRINGS.fr[k] = oc.STRINGS.en[k];
+  try {
+    const ed = new oc.editors[0]();
+    const config = { type: "custom:opening-card", language: "fr" };
+    ed.setConfig(config);
+    ed.hass = makeHass();
+    const form = ed._form;
+    const [schema, label, helper] = [form.schema, form.computeLabel, form.computeHelper];
+    assert.equal(label({ name: "language" }), oc.STRINGS.en.e_language);
+    Object.assign(oc.STRINGS.fr, fr);
+    // The redraw the translations loader asks for once the file is in.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.notEqual(form.computeHelper, helper);
+    assert.ok(JSON.stringify(form.schema).includes(JSON.stringify(fr.type_auto)));
+    assert.equal(form.computeLabel({ name: "language" }), fr.e_language);
+    // Nothing changed: the schema is not set again.
+    const again = form.schema;
+    ed.hass = makeHass();
+    assert.equal(form.schema, again);
+  } finally {
+    Object.assign(oc.STRINGS.fr, fr);
+  }
+});

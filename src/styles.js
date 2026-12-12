@@ -20,13 +20,15 @@ export const BASE_STYLE = `
   .chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 12px; font-size: 12px; font-weight: 500; white-space: nowrap;
           background: color-mix(in srgb, var(--c, var(--oc-ok)) 15%, transparent); color: var(--ink, var(--c)); flex: none; line-height: 16px; }
   .warning { padding: 16px; color: color-mix(in srgb, var(--oc-warn) 45%, var(--primary-text-color, #212121)); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--divider-color, rgba(127,127,127,.2));
-         cursor: pointer; font: inherit; font-size: 13px; font-weight: 500; padding: 0 12px; min-height: 40px; border-radius: 12px;
-         background: var(--secondary-background-color, rgba(127,127,127,.08)); color: var(--primary-text-color); min-width: 0; }
+  /* No filled button (ha-* charter, as ha-cover-card): an outline on a see-through face, the icon and the text in the
+     accent color for the main one; the outline was already there, so the buttons keep their size. */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: inherit; font-size: 13px;
+         font-weight: 500; padding: 0 12px; min-height: 40px; border-radius: 18px; box-sizing: border-box; background: transparent;
+         border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); color: var(--primary-text-color); min-width: 0; }
   .btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .btn .icon { color: var(--oc-accent); }
-  .btn:hover { background: color-mix(in srgb, var(--oc-accent) 10%, var(--secondary-background-color, rgba(127,127,127,.08))); }
-  .btn.primary { background: color-mix(in srgb, var(--oc-accent) 14%, transparent); }
+  .btn:hover { background: color-mix(in srgb, var(--oc-accent) 8%, transparent); border-color: color-mix(in srgb, var(--oc-accent) 40%, transparent); }
+  .btn.primary { border-color: color-mix(in srgb, var(--oc-accent) 60%, transparent); color: color-mix(in srgb, var(--oc-accent) 40%, var(--primary-text-color, #212121)); }
+  .btn.primary .icon { color: var(--oc-accent); }
   .btn:focus-visible, [role="button"]:focus-visible, [role="tab"]:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 2px; }
   [role="button"] { cursor: pointer; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
@@ -77,7 +79,7 @@ export const BANNER_STYLE = `
 `;
 
 export const DIALOG_STYLE = `
-  ha-card.dialog-open { position: relative; min-height: 160px; }
+  ha-card[data-dialog] { position: relative; min-height: 160px; }
   .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-start; justify-content: center;
               padding-top: 12px; box-sizing: border-box; z-index: 9; border-radius: inherit; }
   .modal { background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); width: min(92%, 340px); box-sizing: border-box;
@@ -88,7 +90,7 @@ export const DIALOG_STYLE = `
 
 export const BODY_STYLE = `
   .content { padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 14px; }
-  .alertline { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 500;
+  .alertline { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 500;
                background: color-mix(in srgb, var(--oc-crit) 12%, transparent); color: var(--ink); }
   .alertline .icon { color: var(--oc-crit); }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 8px; }
@@ -106,6 +108,10 @@ export const BODY_STYLE = `
   .bar .seg { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--oc-active); min-width: 2px; }
   .bar .seg.crit { background: var(--oc-crit); }
   .bar .seg.unl { background: color-mix(in srgb, var(--oc-warn) 45%, transparent); }
+  /* A vibration: a round amber dot at its start (not a span, unlike the light amber unlocked time), ringed in the
+     card's color so that it stands out over any span. */
+  .bar .seg.vib { top: 50%; bottom: auto; width: 6px !important; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--oc-warn);
+                  box-shadow: 0 0 0 1.5px var(--card-background-color, #fff); }
   .bar .now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--primary-text-color, #212121); opacity: .55; }
   .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--secondary-text-color); }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -114,10 +120,13 @@ export const BODY_STYLE = `
 `;
 
 export const LIST_STYLE = `
-  .tabs { display: flex; gap: 6px; padding: 12px 14px 0; }
-  .tab { all: unset; cursor: pointer; padding: 6px 14px; border-radius: 16px; font-size: 13px; font-weight: 500; color: var(--secondary-text-color);
-         border: 1px solid var(--divider-color, rgba(127,127,127,.2)); }
-  .tab[aria-selected="true"] { color: var(--primary-text-color); background: color-mix(in srgb, var(--oc-accent) 14%, transparent); border-color: color-mix(in srgb, var(--oc-accent) 50%, transparent); }
+  /* Tabs, as on the other ha-* cards with tabs (ha-zigbee-card, ha-media-server-card): plain text over a divider, no
+     face and no outline; the open one in the primary text color, underlined in the accent color. */
+  .tabs { display: flex; gap: 18px; margin: 12px 14px 0; border-bottom: 1px solid var(--divider-color, rgba(127,127,127,.2)); }
+  .tab { all: unset; cursor: pointer; white-space: nowrap; padding: 9px 0 7px; margin-bottom: -1px; font-size: 14px; font-weight: 500;
+         color: var(--secondary-text-color); border-bottom: 2px solid transparent; }
+  .tab:hover { color: var(--primary-text-color); }
+  .tab[aria-selected="true"] { color: var(--primary-text-color); border-bottom-color: var(--oc-accent); }
   .filters { display: flex; flex-wrap: wrap; gap: 6px; }
   .filter { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 500; border: 1px solid var(--divider-color, rgba(127,127,127,.2)); }
   .filter[aria-pressed="true"] { background: color-mix(in srgb, var(--c, var(--oc-accent)) 14%, transparent); border-color: var(--c, var(--oc-accent)); color: var(--ink, var(--primary-text-color)); }
@@ -126,7 +135,7 @@ export const LIST_STYLE = `
   /* columns: at most --oc-cols per row, fewer when a tile would get narrower than 160px. */
   .grid.cols { grid-template-columns: repeat(auto-fill, minmax(max(160px, calc((100% - (var(--oc-cols) - 1) * 8px) / var(--oc-cols))), 1fr)); }
   @container oc-card (max-width: 340px) { .grid, .grid.cols { grid-template-columns: minmax(0, 1fr); } }
-  .door { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border-radius: 14px; min-width: 0;
+  .door { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border-radius: 10px; min-width: 0;
           background: var(--secondary-background-color, rgba(127,127,127,.08)); }
   .door .dot { position: absolute; top: 8px; right: 8px; }
   .thumb { width: 56px; height: 44px; flex: none; border-radius: 10px; overflow: hidden; position: relative; background: #e9dccb; }
@@ -142,7 +151,9 @@ export const LIST_STYLE = `
         border-radius: 5px; padding: 1px 5px; }
   .empty { font-size: 13px; color: var(--secondary-text-color); }
   .sums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .sum { border-radius: 14px; padding: 10px 12px; background: var(--secondary-background-color, rgba(127,127,127,.08)); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .sums.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @container oc-card (max-width: 400px) { .sums.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sum { border-radius: 10px; padding: 10px 12px; background: var(--secondary-background-color, rgba(127,127,127,.08)); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .sum .k { font-size: 12px; color: var(--secondary-text-color); }
   .sum b { font-size: 18px; font-weight: 600; }
   .sum .v { font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

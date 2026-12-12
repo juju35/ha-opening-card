@@ -62,11 +62,40 @@ export const SCENES = {
     `${r("post", 10, 34, 8, 50)}${r("post", 102, 34, 8, 50)}${sx(18, 0.18, `<g class="iron">${r("", 19, 44, 41, 36)}${bars([26, 33, 40, 47, 54], 44, 80)}</g>`)}${sx(102, 0.18, `<g class="iron">${r("", 60, 44, 41, 36)}${bars([66, 73, 80, 87, 94], 44, 80)}</g>`)}`,
 };
 
+// The outline of each opening (left, right, top, bottom), where the vibration marks stand on either side.
+export const OUTLINES = {
+  entry: [36, 90, 20, 84],
+  interior: [39, 81, 17, 84],
+  french_single: [42, 78, 18, 84],
+  french: [34, 86, 18, 84],
+  sliding: [20, 100, 20, 84],
+  wicket: [38, 82, 42, 84],
+  pet: [42, 78, 20, 84],
+  trapdoor: [34, 86, 68, 84],
+  window: [37, 83, 22, 69],
+  window_double: [30, 90, 21, 70],
+  window_tilt: [37, 83, 22, 69],
+  window_sliding: [24, 96, 24, 69],
+  hopper: [39, 81, 18, 47],
+  electrical_panel: [33, 87, 13, 75],
+  garage: [16, 104, 30, 84],
+  gate: [10, 110, 34, 84],
+};
+
+// Two short arcs on each side of a shaken opening, like the lines of a cartoon shake.
+export const vibMarks = (type) => {
+  const [l, rt, top, bot] = OUTLINES[type] || OUTLINES.entry;
+  const y = (top + bot) / 2;
+  const arc = (x, dir, h) => `<path d="M${x} ${y - h}q${dir * h * 0.55} ${h} 0 ${h * 2}"/>`;
+  return `<g class="vibm">${arc(l - 3, -1, 5)}${arc(l - 7, -1, 8)}${arc(rt + 3, 1, 5)}${arc(rt + 7, 1, 8)}</g>`;
+};
+
 // The picture of an opening: its type, its position as a class (open, tilt, closed) and, when it is open, a slow
-// sway of the leaf. `tripped` lights a breaker red on an electrical panel.
-// `crop` frames the opening itself (a thumbnail), without the facade around it.
-export const openingSvg = (type, pos, { tripped = false, crop = false } = {}) =>
-  `<svg class="op op-${type} ${pos}${isAjar(pos) ? " sway" : ""}${tripped ? " tripped" : ""}" viewBox="${crop ? "12 10 96 74" : "0 0 120 84"}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">${(SCENES[type] || SCENES.entry)()}</svg>`;
+// sway of the leaf. `tripped` lights a breaker red on an electrical panel; `vibrating` (a vibration sensor on)
+// shakes a closed leaf in short bursts, between amber marks. `crop` frames the opening itself (a thumbnail),
+// without the facade around it.
+export const openingSvg = (type, pos, { tripped = false, vibrating = false, crop = false } = {}) =>
+  `<svg class="op op-${type} ${pos}${isAjar(pos) ? " sway" : ""}${tripped ? " tripped" : ""}${vibrating ? " vib" : ""}" viewBox="${crop ? "12 10 96 74" : "0 0 120 84"}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">${(SCENES[type] || SCENES.entry)()}${vibrating ? vibMarks(type) : ""}</svg>`;
 
 // Colors of the pictures, day and night (the `.night` class on an ancestor).
 export const SCENE_STYLE = `
@@ -108,4 +137,12 @@ export const SCENE_STYLE = `
   @keyframes op-sway { from { transform: scaleX(var(--s)); } to { transform: scaleX(calc(var(--s) + .07)); } }
   @keyframes op-flap { from { transform: scaleY(var(--s)); } to { transform: scaleY(calc(var(--s) + .5)); } }
   @keyframes op-tilt { from { transform: scaleY(.8); } to { transform: scaleY(.84); } }
+  /* A vibration: a closed leaf trembles in short bursts (an open one already stirs), the marks pulse with them;
+     one cycle every 2 s, the length of the GIF, so that it loops without a jump. */
+  .op .vibm { fill: none; stroke: var(--oc-warn, #ffa600); stroke-width: 1.8; stroke-linecap: round; animation: op-vibm 2s ease-out infinite; }
+  .op.vib:not(.sway) .sx, .op.vib:not(.sway) .sy, .op.vib:not(.sway) .tx { animation: op-shake 2s linear infinite; }
+  @keyframes op-shake {
+    0%, 36%, 100% { transform: translateX(0); } 6%, 18%, 30% { transform: translateX(-.9px); } 12%, 24% { transform: translateX(.9px); }
+  }
+  @keyframes op-vibm { 0% { opacity: 1; } 40% { opacity: 1; } 70%, 100% { opacity: .25; } }
 `;

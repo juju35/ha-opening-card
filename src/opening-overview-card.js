@@ -46,7 +46,9 @@ export class OpeningListBase extends OpeningBase {
   _summary(items) {
     const alerts = items.filter((i) => i.st.alert || i.st.cls === "crit").length;
     const open = items.filter((i) => isAjar(i.pos)).length;
+    const vib = items.filter((i) => i.vib).length;
     if (alerts) return { cls: "crit", pill: alerts === 1 ? this._t("one_alert") : this._t("n_alerts", { n: alerts }) };
+    if (vib) return { cls: "warn", vib: true, pill: this._vibCount(vib) };
     if (open) return { cls: "active", pill: this._t("n_open", { n: open }) };
     return { cls: "ok", pill: this._t("all_closed") };
   }
@@ -54,7 +56,7 @@ export class OpeningListBase extends OpeningBase {
   // The banner of a list: its two first openings drawn (alerts and open ones come first).
   _listBanner(items, sub) {
     const sum = this._summary(items);
-    const icon = sum.cls === "ok" ? ICONS.home_lock : ICONS.door_open;
+    const icon = sum.vib ? ICONS.vibrate : sum.cls === "ok" ? ICONS.home_lock : ICONS.door_open;
     const scenes = items
       .slice(0, 2)
       .map((i) => this._scene(i, true))
@@ -77,23 +79,30 @@ export class OpeningListBase extends OpeningBase {
     const days = items.map((it) => ({ it, d: dayOf(hist, it, start, now) }));
     let longest = null;
     let last = null;
+    let lastVib = null;
     for (const { it, d } of days) {
       for (const s of d.spans) {
         if (!longest || s[1] - s[0] > longest.s[1] - longest.s[0]) longest = { it, s };
         if (s[0] > start && (!last || s[0] > last.s[0])) last = { it, s };
       }
+      for (const s of d.vib) if (s[0] > start && (!lastVib || s[0] > lastVib.s[0])) lastVib = { it, s };
     }
+    const anyVib = items.some((i) => i.vibration);
     const loc = this._locale();
     const sum = (k, big, v, cls) => `<div class="sum ${cls}"><span class="k">${esc(this._t(k))}</span><b>${esc(big)}</b><span class="v">${esc(v)}</span></div>`;
-    const sums = `<div class="sums">${sum("longest", longest ? this._dur((longest.s[1] - longest.s[0]) / 60000) : "—", longest ? `${longest.it.name} · ${fmtTime(longest.s[0], loc)}` : this._t("no_opening"), "active")}${sum(
+    const sums = `<div class="sums${anyVib ? " three" : ""}">${sum("longest", longest ? this._dur((longest.s[1] - longest.s[0]) / 60000) : "—", longest ? `${longest.it.name} · ${fmtTime(longest.s[0], loc)}` : this._t("no_opening"), "active")}${sum(
       "last",
       last ? this._t("ago", { d: this._dur((now - last.s[0]) / 60000) }) : "—",
       last ? last.it.name : this._t("no_opening"),
       "active",
-    )}</div>`;
+    )}${
+      anyVib
+        ? sum("last_vibration", lastVib ? this._t("ago", { d: this._dur((now - lastVib.s[0]) / 60000) }) : "—", lastVib ? lastVib.it.name : this._t("no_vibration"), "warn")
+        : ""
+    }</div>`;
     const rows = days
       .map(
-        ({ it, d }) => `<div class="row ${it.st.cls}" role="button" tabindex="0" data-entity="${esc(it.id)}" aria-label="${esc(`${it.name}: ${this._t(it.st.key)}, ${d.count}×`)}">
+        ({ it, d }) => `<div class="row ${it.st.cls}" role="button" tabindex="0" data-entity="${esc(it.id)}" aria-label="${esc(`${it.name}: ${this._t(it.st.key)}, ${d.count}×${d.vibCount ? `, ${this._vibCount(d.vibCount)}` : ""}`)}">
         ${this._thumb(it, "sm")}
         <div class="rbody"><div class="rhead"><span class="dname">${esc(it.name)}</span><span class="rv"><b>${esc(this._t(it.st.key))}</b> · ${d.count}×</span></div>
         ${dayBar(d, start, now, it.st.alert, true)}</div></div>`,

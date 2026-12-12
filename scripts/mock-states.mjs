@@ -59,6 +59,8 @@ export const statesAt = (now) => {
   add("climate.bedroom", "off", 24, { friendly_name: "Bedroom radiator", temperature: 19 });
   add("climate.kitchen", "heat", 400, { friendly_name: "Kitchen radiator", temperature: 20 });
   add("binary_sensor.cat_presence", "off", 3, { device_class: "presence", friendly_name: "Cat" });
+  add("binary_sensor.front_door_vibration", "off", 187, { device_class: "vibration", friendly_name: "Front door vibration" });
+  add("binary_sensor.living_room_window_vibration", "on", 0.5, { device_class: "vibration", friendly_name: "Living room window vibration" });
   add("sensor.house_power", "2430", 1, { device_class: "power", unit_of_measurement: "W", friendly_name: "House power" });
   for (let i = 1; i <= 16; i++) add(`switch.breaker_${i}`, i === 12 ? "off" : "on", 1300, { friendly_name: `Breaker ${i}` });
   add("cover.garage_door", "open", 6, { device_class: "garage", friendly_name: "Garage door", current_position: 100 });
@@ -85,6 +87,11 @@ const OPENINGS = {
   "cover.garage_door": [[8.05, 42], [12.3, 5]],
   "cover.driveway_gate": [[8.0, 3], [12.2, 2]],
 };
+// Vibrations: a knock or a shake lasts about a minute (the sensor's reset time).
+const VIBRATIONS = {
+  "binary_sensor.front_door_vibration": [[9.6, 1], [12.25, 1]],
+  "binary_sensor.living_room_window_vibration": [[11.3, 1], [14.1, 2]],
+};
 const UNLOCKED = { "lock.front_door": [[7.3, 30], [12.1, 70]], "lock.patio_door": [[9.1, 60]], "lock.bedroom_french_door": [[11.5, 20]] };
 
 export const historyAt = (now, ids) => {
@@ -93,7 +100,7 @@ export const historyAt = (now, ids) => {
   const out = {};
   for (const id of ids) {
     const lock = id.startsWith("lock.");
-    const spans = (lock ? UNLOCKED : OPENINGS)[id] || [];
+    const spans = (lock ? UNLOCKED : id.endsWith("_vibration") ? VIBRATIONS : OPENINGS)[id] || [];
     const [on, off] = lock ? ["unlocked", "locked"] : id.startsWith("cover.") ? ["open", "closed"] : ["on", "off"];
     const rows = [{ s: off, lu: start / 1000 }];
     for (const [h, min] of spans) {
