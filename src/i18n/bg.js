@@ -108,6 +108,8 @@ export default {
   e_zoom: "Бутон за подробности",
   e_include_covers: "Гаражни врати и порти (само четене)",
   e_show_journal: "Раздел Дневник",
+  e_default_tab: "Раздел по подразбиране",
+  e_default_filter: "Филтър по подразбиране",
   e_columns: "Колони",
   e_illustration_theme: "Тема на илюстрацията",
   theme_auto: "Автоматично: нощ при тъмна тема, ден при светла",

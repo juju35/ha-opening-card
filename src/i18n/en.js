@@ -108,6 +108,8 @@ export default {
   e_zoom: "Detail button",
   e_include_covers: "Garage doors and gates (read only)",
   e_show_journal: "Journal tab",
+  e_default_tab: "Default tab",
+  e_default_filter: "Default filter",
   e_columns: "Columns",
   e_illustration_theme: "Illustration theme",
   theme_auto: "Automatic: night with a dark theme, day with a light theme",

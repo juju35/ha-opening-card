@@ -108,6 +108,8 @@ export default {
   e_zoom: "Detaljknapp",
   e_include_covers: "Garageportar och portar (endast visning)",
   e_show_journal: "Fliken Logg",
+  e_default_tab: "Standardflik",
+  e_default_filter: "Standardfilter",
   e_columns: "Kolumner",
   e_illustration_theme: "Illustrationens tema",
   theme_auto: "Automatiskt: natt med mörkt tema, dag med ljust tema",

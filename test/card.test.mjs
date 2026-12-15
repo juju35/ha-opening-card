@@ -300,6 +300,72 @@ test("overview: every opening on its own, alerts first, filters and the journal 
   card.disconnectedCallback();
 });
 
+test("overview: default_tab and default_filter set the view it opens on, the user changes it after (#22)", async () => {
+  const h = makeHass({}, { history: true });
+  const pressed = (out) => (out.match(/data-action="filter" data-value="(\w+)" aria-pressed="true"/) || [])[1];
+  const selected = (out) => (out.match(/data-action="tab" data-value="(\w+)" aria-selected="true"/) || [])[1];
+  // Defaults: the Openings tab, all of them.
+  let out = html(newCard(oc.OpeningOverviewCard, {}, h));
+  assert.equal(selected(out), "list");
+  assert.equal(pressed(out), "all");
+  out = html(newCard(oc.OpeningOverviewCard, { default_filter: "alerts" }, h));
+  assert.equal(pressed(out), "alert");
+  assert.equal((out.match(/class="door /g) || []).length, 3);
+  assert.equal(pressed(html(newCard(oc.OpeningOverviewCard, { default_filter: "open" }, h))), "open");
+  assert.equal(pressed(html(newCard(oc.OpeningOverviewCard, { default_filter: "nonsense" }, h))), "all");
+  // Unlocked is offered with a lock only: without one, everything is shown.
+  const noLock = newCard(oc.OpeningOverviewCard, { entities: ["binary_sensor.kitchen_window"], default_filter: "unlocked" }, h);
+  assert.equal(pressed(html(noLock)), "all");
+  const withLock = newCard(oc.OpeningOverviewCard, { entities: [{ entity: "binary_sensor.front_door", lock: "lock.front_door" }], default_filter: "unlocked" }, h);
+  assert.equal(pressed(html(withLock)), "unlocked");
+  // The Journal tab first; without the tab (show_journal: false), the openings.
+  const card = newCard(oc.OpeningOverviewCard, { default_tab: "log", default_filter: "alerts" }, h);
+  await tick();
+  await tick();
+  assert.equal(selected(html(card)), "journal");
+  assert.match(html(card), /Longest opening/);
+  assert.doesNotMatch(html(newCard(oc.OpeningOverviewCard, { default_tab: "log", show_journal: false }, h)), /Longest opening/);
+  // Changed by the user, kept while the card stays on the page; back to the defaults once it leaves, or on a new config.
+  click(card, { action: "tab", value: "list" });
+  assert.equal(selected(html(card)), "list");
+  assert.equal(pressed(html(card)), "alert");
+  click(card, { action: "filter", value: "all" });
+  assert.equal(pressed(html(card)), "all");
+  card.hass = makeHass({}, { history: true });
+  assert.equal(pressed(html(card)), "all");
+  card.disconnectedCallback();
+  card.connectedCallback();
+  assert.equal(selected(html(card)), "journal");
+  click(card, { action: "tab", value: "list" });
+  card.setConfig({ default_tab: "openings", default_filter: "open" });
+  assert.equal(selected(html(card)), "list");
+  assert.equal(pressed(html(card)), "open");
+  card.disconnectedCallback();
+  // Visual editor of the overview only, labelled as the tabs and filters, left out of the YAML at their defaults.
+  const ed = new oc.editors[2]();
+  ed.setConfig({});
+  ed.hass = h;
+  const field = (name) => ed._form.schema.find((f) => f.name === name);
+  assert.deepEqual(plain(field("default_tab").selector.select.options), [
+    { value: "openings", label: "Openings" },
+    { value: "log", label: "Journal" },
+  ]);
+  assert.deepEqual(
+    plain(field("default_filter").selector.select.options.map((o) => o.value)),
+    ["all", "open", "unlocked", "alerts"],
+  );
+  assert.equal(ed._form.computeLabel({ name: "default_tab" }), "Default tab");
+  assert.equal(ed._form.computeLabel({ name: "default_filter" }), "Default filter");
+  assert.deepEqual(plain(oc.fromForm({ ...oc.toForm({}), default_tab: "log" }, {})), { default_tab: "log" });
+  assert.deepEqual(plain(oc.fromForm(oc.toForm({}), {})), {});
+  for (const i of [0, 1, 3]) {
+    const other = new oc.editors[i]();
+    other.setConfig({});
+    other.hass = h;
+    assert.ok(!other._form.schema.some((f) => f.name === "default_tab" || f.name === "default_filter"), `editor ${i}`);
+  }
+});
+
 test("overview with its own list keeps the lock of each opening; journal card", async () => {
   const h = makeHass({}, { history: true });
   const card = newCard(oc.OpeningOverviewCard, { entities: [{ entity: "binary_sensor.front_door", lock: "lock.front_door" }, "binary_sensor.kitchen_window"], show_journal: false }, h);

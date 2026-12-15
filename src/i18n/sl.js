@@ -108,6 +108,8 @@ export default {
   e_zoom: "Gumb za podrobnosti",
   e_include_covers: "Garažna in dvoriščna vrata (samo branje)",
   e_show_journal: "Zavihek Dnevnik",
+  e_default_tab: "Privzeti zavihek",
+  e_default_filter: "Privzeti filter",
   e_columns: "Stolpci",
   e_illustration_theme: "Tema ilustracije",
   theme_auto: "Samodejno: noč s temno temo, dan s svetlo",

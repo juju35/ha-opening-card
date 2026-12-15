@@ -108,6 +108,8 @@ export default {
   e_zoom: "Tlačidlo podrobností",
   e_include_covers: "Garážové brány a brány (len čítanie)",
   e_show_journal: "Karta Denník",
+  e_default_tab: "Predvolená karta",
+  e_default_filter: "Predvolený filter",
   e_columns: "Stĺpce",
   e_illustration_theme: "Motív ilustrácie",
   theme_auto: "Automaticky: noc s tmavým motívom, deň so svetlým",

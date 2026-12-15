@@ -108,6 +108,8 @@ export default {
   e_zoom: "Bouton détail",
   e_include_covers: "Portes de garage et portails (lecture seule)",
   e_show_journal: "Onglet Journal",
+  e_default_tab: "Onglet par défaut",
+  e_default_filter: "Filtre par défaut",
   e_columns: "Colonnes",
   e_illustration_theme: "Thème de l'illustration",
   theme_auto: "Automatique : nuit avec un thème sombre, jour avec un thème clair",

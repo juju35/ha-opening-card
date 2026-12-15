@@ -108,6 +108,8 @@ export default {
   e_zoom: "Tlačítko podrobností",
   e_include_covers: "Garážová vrata a brány (jen čtení)",
   e_show_journal: "Karta Deník",
+  e_default_tab: "Výchozí karta",
+  e_default_filter: "Výchozí filtr",
   e_columns: "Sloupce",
   e_illustration_theme: "Motiv ilustrace",
   theme_auto: "Automaticky: noc s tmavým motivem, den se světlým",
