@@ -108,6 +108,8 @@ export default {
   e_zoom: "Przycisk szczegółów",
   e_include_covers: "Bramy garażowe i bramy (tylko odczyt)",
   e_show_journal: "Karta Dziennik",
+  e_default_tab: "Domyślna karta",
+  e_default_filter: "Domyślny filtr",
   e_columns: "Kolumny",
   e_illustration_theme: "Motyw ilustracji",
   theme_auto: "Automatycznie: noc przy ciemnym motywie, dzień przy jasnym",

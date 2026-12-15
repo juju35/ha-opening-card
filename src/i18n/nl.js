@@ -108,6 +108,8 @@ export default {
   e_zoom: "Detailknop",
   e_include_covers: "Garagedeuren en poorten (alleen lezen)",
   e_show_journal: "Tabblad Logboek",
+  e_default_tab: "Standaardtabblad",
+  e_default_filter: "Standaardfilter",
   e_columns: "Kolommen",
   e_illustration_theme: "Thema van de illustratie",
   theme_auto: "Automatisch: nacht bij een donker thema, dag bij een licht thema",

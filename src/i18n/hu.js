@@ -108,6 +108,8 @@ export default {
   e_zoom: "Részletek gomb",
   e_include_covers: "Garázskapuk és kapuk (csak olvasható)",
   e_show_journal: "Napló fül",
+  e_default_tab: "Alapértelmezett lap",
+  e_default_filter: "Alapértelmezett szűrő",
   e_columns: "Oszlopok",
   e_illustration_theme: "Illusztráció témája",
   theme_auto: "Automatikus: éjszaka sötét témával, nappal világos témával",

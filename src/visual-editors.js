@@ -55,11 +55,22 @@ export const SINGLE_FIELDS = (tr, mini) => [
     schema: [...(mini ? ["zoom"] : []), "show_history", "confirm"].map((name) => ({ name, selector: { boolean: {} } })),
   },
 ];
-export const LIST_FIELDS = (overview) => [
+// The overview's default_tab and default_filter, labelled as its tabs and filters.
+export const VIEW_FIELDS = (tr) => [
+  {
+    name: "default_tab",
+    selector: { select: { mode: "dropdown", options: [["openings", "openings"], ["log", "journal"]].map(([value, key]) => ({ value, label: tr(key) })) } },
+  },
+  {
+    name: "default_filter",
+    selector: { select: { mode: "dropdown", options: [["all", "f_all"], ["open", "f_open"], ["unlocked", "f_unlocked"], ["alerts", "f_alert"]].map(([value, key]) => ({ value, label: tr(key) })) } },
+  },
+];
+export const LIST_FIELDS = (overview, tr) => [
   { name: "title", selector: { text: {} } },
   { name: "entities", selector: { entity: { domain: ["binary_sensor", "sensor", "cover"], multiple: true } } },
   { name: "open_alert", selector: { number: { min: 0, max: 1440, mode: "box", unit_of_measurement: "min" } } },
-  ...(overview ? [{ name: "columns", selector: { number: { min: 1, max: 6, mode: "slider" } } }] : []),
+  ...(overview ? [{ name: "columns", selector: { number: { min: 1, max: 6, mode: "slider" } } }, ...VIEW_FIELDS(tr)] : []),
   { type: "grid", name: "", schema: [...(overview ? ["show_journal"] : []), "include_covers"].map((name) => ({ name, selector: { boolean: {} } })) },
 ];
 export const COMMON_FIELDS = (tr) => [
@@ -73,7 +84,7 @@ export const COMMON_FIELDS = (tr) => [
   },
 ];
 // Toggles and their defaults: a value at its default stays out of the YAML.
-export const DEFAULTS = { zoom: true, show_history: true, confirm: true, show_journal: true, include_covers: true, open_alert: 10 };
+export const DEFAULTS = { zoom: true, show_history: true, confirm: true, show_journal: true, include_covers: true, open_alert: 10, default_tab: "openings", default_filter: "all" };
 
 export const toForm = (config) => {
   const data = { ...DEFAULTS, ...config };
@@ -156,8 +167,8 @@ export class OpeningMiniCardEditor extends OpeningEditorBase {
   }
 }
 export class OpeningOverviewCardEditor extends OpeningEditorBase {
-  _fields() {
-    return LIST_FIELDS(true);
+  _fields(tr) {
+    return LIST_FIELDS(true, tr);
   }
 }
 export class OpeningJournalCardEditor extends OpeningEditorBase {

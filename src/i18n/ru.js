@@ -108,6 +108,8 @@ export default {
   e_zoom: "Кнопка подробностей",
   e_include_covers: "Гаражные ворота и ворота (только чтение)",
   e_show_journal: "Вкладка Журнал",
+  e_default_tab: "Вкладка по умолчанию",
+  e_default_filter: "Фильтр по умолчанию",
   e_columns: "Столбцы",
   e_illustration_theme: "Тема иллюстрации",
   theme_auto: "Автоматически: ночь при тёмной теме, день при светлой",

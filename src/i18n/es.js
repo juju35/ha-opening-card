@@ -108,6 +108,8 @@ export default {
   e_zoom: "Botón de detalle",
   e_include_covers: "Puertas de garaje y portones (solo lectura)",
   e_show_journal: "Pestaña Registro",
+  e_default_tab: "Pestaña predeterminada",
+  e_default_filter: "Filtro predeterminado",
   e_columns: "Columnas",
   e_illustration_theme: "Tema de la ilustración",
   theme_auto: "Automático: noche con un tema oscuro, día con un tema claro",

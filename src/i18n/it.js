@@ -108,6 +108,8 @@ export default {
   e_zoom: "Pulsante dettaglio",
   e_include_covers: "Porte del garage e cancelli (sola lettura)",
   e_show_journal: "Scheda Diario",
+  e_default_tab: "Scheda predefinita",
+  e_default_filter: "Filtro predefinito",
   e_columns: "Colonne",
   e_illustration_theme: "Tema dell'illustrazione",
   theme_auto: "Automatico: notte con un tema scuro, giorno con un tema chiaro",

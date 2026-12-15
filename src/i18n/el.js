@@ -108,6 +108,8 @@ export default {
   e_zoom: "Κουμπί λεπτομερειών",
   e_include_covers: "Γκαραζόπορτες και αυλόπορτες (μόνο ανάγνωση)",
   e_show_journal: "Καρτέλα Ημερολόγιο",
+  e_default_tab: "Προεπιλεγμένη καρτέλα",
+  e_default_filter: "Προεπιλεγμένο φίλτρο",
   e_columns: "Στήλες",
   e_illustration_theme: "Θέμα εικόνας",
   theme_auto: "Αυτόματα: νύχτα με σκοτεινό θέμα, μέρα με φωτεινό",

@@ -13,6 +13,10 @@ import { dayBar } from "./opening-card-2.js";
 
 export const FILTERS = ["all", "open", "unlocked", "alert"];
 export const FILTER_CLS = { all: "", open: "active", unlocked: "warn", alert: "crit" };
+// default_tab and default_filter (#22): the tab and the filter the overview opens on, as ha-zigbee-card does; the
+// option's value of each tab and filter.
+export const TAB_VALUES = { openings: "list", log: "journal" };
+export const FILTER_VALUES = { all: "all", open: "open", unlocked: "unlocked", alerts: "alert" };
 // The overview's `columns` option: a whole number from 1 to 6, or null (two columns, the default).
 export const gridColumns = (v) => {
   const n = Math.round(Number(v));
@@ -117,9 +121,23 @@ export class OpeningOverviewCard extends OpeningListBase {
     return document.createElement("opening-overview-card-editor");
   }
 
+  // Back to default_tab and default_filter: on a new config, and when the card leaves the page.
   _resetView() {
-    this._tab = "list";
-    this._filter = "all";
+    this._tab = null;
+    this._filter = null;
+  }
+
+  setConfig(config) {
+    this._resetView();
+    super.setConfig(config);
+  }
+
+  _activeTab() {
+    return this._tab || TAB_VALUES[this._config.default_tab] || "list";
+  }
+
+  _activeFilter() {
+    return this._filter || FILTER_VALUES[this._config.default_filter] || "all";
   }
 
   _action(action, value) {
@@ -132,7 +150,7 @@ export class OpeningOverviewCard extends OpeningListBase {
     const items = this._items();
     if (!items.length) return this._error(this._t("none_found"));
     const journal = this._config.show_journal !== false;
-    const tab = journal && this._tab === "journal" ? "journal" : "list";
+    const tab = journal && this._activeTab() === "journal" ? "journal" : "list";
     const tabs = journal
       ? `<div class="tabs" role="tablist" aria-label="${esc(this._t("tabs"))}">${[
           ["list", "openings"],
@@ -148,8 +166,9 @@ export class OpeningOverviewCard extends OpeningListBase {
   }
 
   _list(items) {
-    const f = FILTERS.includes(this._filter) ? this._filter : "all";
     const hasLocks = items.some((i) => i.ls);
+    // Unlocked is only offered with a lock: without one, a default_filter of unlocked shows them all.
+    const f = FILTERS.includes(this._activeFilter()) && (this._activeFilter() !== "unlocked" || hasLocks) ? this._activeFilter() : "all";
     const filters = FILTERS.filter((id) => id !== "unlocked" || hasLocks)
       .map((id) => {
         const n = items.filter((i) => matches(i, id)).length;

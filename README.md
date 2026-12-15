@@ -177,6 +177,8 @@ entities:
 include_covers: true
 show_journal: true
 columns: 4
+default_tab: openings
+default_filter: open
 open_alert: 15
 ```
 
@@ -204,6 +206,8 @@ open_alert: 15
 | `entities` | overview, journal | Every door, window and opening sensor | The openings shown: entity ids, or objects with `entity` and its own options (`name`, `opening_type`, `lock`, `handle`, `battery`, `vibration`, `open_alert`) — **YAML only** for the objects. Hidden, disabled and diagnostic entities are left out of the automatic list |
 | `include_covers` | overview, journal | `true` | With the automatic list, add the garage doors and gates (`cover` of the `garage` and `gate` classes), read only |
 | `show_journal` | overview | `true` | The Journal tab, next to the Openings tab |
+| `default_tab` | overview | `openings` | Tab shown first: `openings` or `log` (the Journal tab, with `show_journal`); the tabs can still be switched, and the card comes back to it once it leaves the page or gets a new config |
+| `default_filter` | overview | `all` | Filter of the Openings tab shown first: `all`, `open`, `unlocked` (with a lock among the openings, else `all`) or `alerts`; it can still be changed, as `default_tab` |
 | `columns` | overview | `2` | Most openings per row in the Openings tab, from `1` to `6`; a narrow card shows fewer (a tile stays at least 160 px wide, and one per row under 340 px) |
 | `show_title` | all | `true` | Show the title in the header |
 | `show_subtitle` | all | `true` | Show the line under the title (how long it has been in its state; the number of openings tracked) |

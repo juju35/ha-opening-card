@@ -108,6 +108,8 @@ export default {
   e_zoom: "Detaljeknap",
   e_include_covers: "Garageporte og porte (kun visning)",
   e_show_journal: "Fanen Logbog",
+  e_default_tab: "Standardfane",
+  e_default_filter: "Standardfilter",
   e_columns: "Kolonner",
   e_illustration_theme: "Illustrationens tema",
   theme_auto: "Automatisk: nat med mørkt tema, dag med lyst tema",

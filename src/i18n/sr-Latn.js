@@ -108,6 +108,8 @@ export default {
   e_zoom: "Dugme za detalje",
   e_include_covers: "Garažna vrata i kapije (samo čitanje)",
   e_show_journal: "Kartica Dnevnik",
+  e_default_tab: "Podrazumevana kartica",
+  e_default_filter: "Podrazumevani filter",
   e_columns: "Kolone",
   e_illustration_theme: "Tema ilustracije",
   theme_auto: "Automatski: noć uz tamnu temu, dan uz svetlu",

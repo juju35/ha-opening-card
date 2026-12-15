@@ -108,6 +108,8 @@ export default {
   e_zoom: "Botão de detalhe",
   e_include_covers: "Portas de garagem e portões (só leitura)",
   e_show_journal: "Separador Registo",
+  e_default_tab: "Separador predefinido",
+  e_default_filter: "Filtro predefinido",
   e_columns: "Colunas",
   e_illustration_theme: "Tema da ilustração",
   theme_auto: "Automático: noite com um tema escuro, dia com um tema claro",

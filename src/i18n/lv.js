@@ -108,6 +108,8 @@ export default {
   e_zoom: "Detaļu poga",
   e_include_covers: "Garāžas vārti un vārti (tikai lasīšana)",
   e_show_journal: "Cilne Žurnāls",
+  e_default_tab: "Noklusējuma cilne",
+  e_default_filter: "Noklusējuma filtrs",
   e_columns: "Kolonnas",
   e_illustration_theme: "Ilustrācijas tēma",
   theme_auto: "Automātiski: nakts ar tumšu tēmu, diena ar gaišu",

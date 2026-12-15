@@ -108,6 +108,8 @@ export default {
   e_zoom: "Buton de detaliu",
   e_include_covers: "Uși de garaj și porți (doar citire)",
   e_show_journal: "Fila Jurnal",
+  e_default_tab: "Fila implicită",
+  e_default_filter: "Filtru implicit",
   e_columns: "Coloane",
   e_illustration_theme: "Tema ilustrației",
   theme_auto: "Automat: noapte cu o temă întunecată, zi cu o temă deschisă",

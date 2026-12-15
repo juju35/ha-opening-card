@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 - 2026-12-15
+
+### Features
+- Overview: `default_tab` (`openings` or `log`) and `default_filter` (`all`, `open`, `unlocked` or `alerts`) choose the tab and the filter it opens on, as in ha-zigbee-card; they can still be switched, and the card comes back to them once it leaves the page or gets a new config. Both are in the overview's visual editor (#22).
+
 ## 1.2.0 - 2026-12-10
 
 ### Features

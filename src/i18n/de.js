@@ -108,6 +108,8 @@ export default {
   e_zoom: "Detail-Schaltfläche",
   e_include_covers: "Garagentore und Tore (nur Anzeige)",
   e_show_journal: "Reiter Verlauf",
+  e_default_tab: "Standard-Tab",
+  e_default_filter: "Standardfilter",
   e_columns: "Spalten",
   e_illustration_theme: "Thema der Illustration",
   theme_auto: "Automatisch: Nacht mit dunklem Thema, Tag mit hellem Thema",
