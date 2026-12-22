@@ -34,16 +34,27 @@ export const BASE_STYLE = `
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 `;
 
-// The illustrated banner, 90 px, as on the other ha-* cards: a facade, the opening's own picture on the right
-// standing on a 10 px pavement strip, the round state icon and the titles on the left.
+// The illustrated banner, 90 px, as on the other ha-* cards: a decor (decor.js), the opening's own picture on the
+// right standing on a 10 px ground strip, the round state icon and the titles on the left.
 export const BANNER_STYLE = `
-  .banner { --bh: 90px; --g: 10px; --wall: #e9dccb; --siding: #dccab2; --ink-b: #3a2f24; --muted-b: #6e5c49; --pave: #9aa1a9; --pave-top: #b5bbc2;
-            position: relative; height: var(--bh); overflow: hidden; display: flex; align-items: stretch; background: var(--wall); color: var(--ink-b); }
-  .banner.night { --wall: #3a3640; --siding: #433e4a; --ink-b: #fff; --muted-b: rgba(255,255,255,.76); --pave: #2c323b; --pave-top: #3a414b; }
-  .siding { position: absolute; inset: 0 0 var(--g) 0; pointer-events: none;
-            background: repeating-linear-gradient(180deg, transparent 0 7px, var(--siding) 7px 8px);
-            -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 60%); mask-image: linear-gradient(90deg, transparent 35%, #000 60%); }
-  .ground { position: absolute; left: 0; right: 0; bottom: 0; height: var(--g); background: var(--pave); box-shadow: inset 0 2px 0 var(--pave-top); }
+  .banner { --bh: 90px; --g: 10px; --ink-b: #2a2f3a; --muted-b: #4b5563;
+            position: relative; height: var(--bh); overflow: hidden; display: flex; align-items: stretch; background: linear-gradient(#e3f2fd, #9fd0f5); color: var(--ink-b); }
+  .banner.night { --ink-b: #fff; --muted-b: rgba(255,255,255,.76); background: linear-gradient(#14233f, #294468); }
+  .banner.d-hall { background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 8px, transparent 8px 16px), linear-gradient(#eef4ee, #cfddd0); }
+  .banner.d-hall.night { background: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 8px, transparent 8px 16px), linear-gradient(#26352f, #34463e); }
+  .banner.d-room { background: linear-gradient(#fff, #fff) 0 calc(100% - 10px) / 100% 6px no-repeat, linear-gradient(#fdf3e6, #efdcc8); }
+  .banner.d-room.night { background: linear-gradient(#3f4656, #3f4656) 0 calc(100% - 10px) / 100% 6px no-repeat, linear-gradient(#2f2723, #43362e); }
+  /* The decor fades in after the text; --k is its scale. */
+  .decor { position: absolute; right: 0; bottom: var(--g); width: calc(230px * var(--k, 1)); height: calc(80px * var(--k, 1)); overflow: hidden; pointer-events: none;
+           -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); }
+  .ground { position: absolute; left: 0; right: 0; bottom: 0; height: var(--g); background: linear-gradient(#b5bbc2, #b5bbc2) 0 0 / 100% 2px no-repeat, #9aa1a9; }
+  .night .ground { background: linear-gradient(#3a414b, #3a414b) 0 0 / 100% 2px no-repeat, #2c323b; }
+  .d-hall .ground { background: linear-gradient(#a3afb9, #a3afb9) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #a9b4be 0 1px, #bcc6ce 1px 20px); }
+  .d-hall.night .ground { background: linear-gradient(#2b323c, #2b323c) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #2f3742 0 1px, #434d5a 1px 20px); }
+  .d-room .ground { background: linear-gradient(#b98a5c, #b98a5c) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #dcb077 0 40px, #c79a5f 40px 41px); }
+  .d-room.night .ground { background: linear-gradient(#6b5335, #6b5335) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #5b4630 0 40px, #4a3825 40px 41px); }
+  .d-garden .ground { background: repeating-linear-gradient(90deg, #6fbf4b 0 22px, #5fb03e 22px 44px); }
+  .d-garden.night .ground { background: repeating-linear-gradient(90deg, #2a5f3d 0 22px, #245433 22px 44px); }
   .htext { position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 8px var(--g) 14px; }
   .titles { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
   /* The pill follows the title on its row while both fit, else it wraps under it (the title then keeps the row). */
@@ -74,8 +85,8 @@ export const BANNER_STYLE = `
   .bclick { cursor: pointer; }
   /* Narrower card: fewer pictures, then none. */
   @container oc-card (max-width: 379px) { .bv:nth-of-type(n + 2) { display: none; } }
-  @container oc-card (max-width: 299px) { .bv { width: 86px; height: 60px; } }
-  @container oc-card (max-width: 219px) { .bscene { display: none; } .zoomable .htext { padding-right: 38px; } }
+  @container oc-card (max-width: 299px) { .bv { width: 86px; height: 60px; } .banner { --k: .75; } }
+  @container oc-card (max-width: 219px) { .bscene, .decor { display: none; } .zoomable .htext { padding-right: 38px; } }
 `;
 
 export const DIALOG_STYLE = `

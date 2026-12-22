@@ -5,6 +5,7 @@ import { ICONS, svgIcon, typeIcon } from "./icons.js";
 import { esc } from "./strings.js";
 import { autoEntities, canUnlatch, isAjar } from "./states.js";
 import { dayOf, fmtTime, startOfDay } from "./durations.js";
+import { DECORS } from "./decor.js";
 import { SCENE_STYLE } from "./illustrations.js";
 import { BANNER_STYLE, BASE_STYLE, BODY_STYLE, DIALOG_STYLE } from "./styles.js";
 import { OpeningBase } from "./base-card.js";
@@ -49,6 +50,7 @@ export class OpeningCard extends OpeningBase {
       icon: it.st.vib ? ICONS.vibrate : typeIcon(it.type, isAjar(it.pos)),
       pill: this._t(it.st.key),
       scenes: this._scene(it),
+      decor: DECORS[it.type] || "hall",
       zoom: this._zoom(),
       entity: it.id,
     });
