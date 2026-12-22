@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 - 2026-12-22
+
+### Features
+- The illustrated header shows each opening where it stands, day and night: a hall with its coats for an entrance or an inner door and the electrical panel, a living room for the French and sliding doors and the windows, a garden for the gates and the trapdoor, the front of the house for the garage and the pet door, and for the overview.
+- An open door or window of the house lets the garden show through it. The pictures keep their movements, their vibration marks and their tripped breaker.
+- The picture fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 1.3.0 - 2026-12-15
 
 ### Features

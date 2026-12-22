@@ -5,6 +5,7 @@ import { svgIcon } from "./icons.js";
 import { esc, intlLocale, t } from "./strings.js";
 import { itemOf, statusOf } from "./states.js";
 import { startOfDay } from "./durations.js";
+import { decorSvg, fitScene } from "./decor.js";
 import { openingSvg } from "./illustrations.js";
 import { BASE_STYLE } from "./styles.js";
 import { CONFIRM_GUARD_MS, HISTORY_MIN_MS, HISTORY_TTL, TICK_MS, focusSpot, isNight, isOutside, morph, watchOutside } from "./clicks-elsewhere.js";
@@ -59,12 +60,16 @@ export class OpeningBase extends HTMLElement {
     );
     this._outside.on();
     this._connected = true;
+    // The decor fades in after the text: placed again on a new width.
+    this._sizes ??= typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => this._fitDecor());
+    this._sizes?.observe(this);
     if (this._hass && this._config) this._update();
     if (this._confirm) window.addEventListener("keydown", this._onKey);
   }
 
   disconnectedCallback() {
     this._outside?.off();
+    this._sizes?.disconnect();
     window.removeEventListener("keydown", this._onKey);
     // Left (another view, a conditional card hidden): back to the defaults, popup closed without running.
     this._confirm = null;
@@ -147,6 +152,7 @@ export class OpeningBase extends HTMLElement {
     // when it is moved), and focused again.
     const spot = focusSpot(this.shadowRoot.activeElement);
     if (!morph(this.shadowRoot, html)) this.shadowRoot.innerHTML = html;
+    this._fitDecor();
     if (spot && focusSpot(this.shadowRoot.activeElement) !== spot) {
       [...this.shadowRoot.querySelectorAll("[data-entity], [data-action]")].find((el) => focusSpot(el) === spot)?.focus({ preventScroll: true });
     }
@@ -203,12 +209,16 @@ export class OpeningBase extends HTMLElement {
 
   // ---- The banner -----------------------------------------------------------
 
-  _banner({ title, sub, cls, icon, pill, scenes = "", zoom = "", entity }) {
-    const night = isNight(this._hass, this._config) ? " night" : "";
+  _fitDecor() {
+    fitScene(this.shadowRoot, ".htext :is(.name, .chip, .bsub)", 0.45);
+  }
+
+  _banner({ title, sub, cls, icon, pill, scenes = "", decor = "street", zoom = "", entity }) {
+    const night = isNight(this._hass, this._config);
     const show = this._config.show_title !== false;
     const target = entity ? ` data-entity="${esc(entity)}" role="button" tabindex="0" aria-label="${esc(title)}"` : "";
-    return `<div class="banner${night}${zoom ? " zoomable" : ""}">
-      <div class="siding"></div><div class="ground"></div>
+    return `<div class="banner d-${decor}${night ? " night" : ""}${zoom ? " zoomable" : ""}">
+      ${decorSvg(decor, night)}<div class="ground"></div>
       <div class="htext">
         <div class="badge ${cls}">${svgIcon(icon)}</div>
         <div class="titles">
@@ -222,7 +232,8 @@ export class OpeningBase extends HTMLElement {
   }
 
   _scene(it, small = false) {
-    return `<div class="bv${small ? " small" : ""}">${openingSvg(it.type, it.pos, { tripped: this._tripped(it) > 0, vibrating: it.vib })}</div>`;
+    const inside = small ? null : { night: isNight(this._hass, this._config) };
+    return `<div class="bv${small ? " small" : ""}">${openingSvg(it.type, it.pos, { tripped: this._tripped(it) > 0, vibrating: it.vib, inside })}</div>`;
   }
 
   _thumb(it, cls = "") {

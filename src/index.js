@@ -7,6 +7,7 @@ import "./i18n/strings.js";
 import "./strings.js";
 import "./states.js";
 import "./durations.js";
+import "./decor.js";
 import "./illustrations.js";
 import "./styles.js";
 import "./clicks-elsewhere.js";
