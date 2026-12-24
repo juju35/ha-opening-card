@@ -15,6 +15,7 @@ export const doorFrame = (x, w, k, top = 5) => {
     rectSvg(x - 6.2, top + 2, w + 12.4, 78 - top, f) + rectSvg(x - 3.6, top + 2, 1, 78 - top, l) + rectSvg(x + w + 2.6, top + 2, 1, 78 - top, l) +
     rectSvg(x - 1, top + 3, w + 2, 77 - top, mixHex(f, "#39424e", 0.45)) + rectSvg(x - 8, 78.6, w + 16, 2.4, mixHex(f, "#5b6778", 0.42), 0.6);
 };
+
 // The garden seen through an opening, in its frame.
 export const outdoorsView = (x, y, w, h, k) => {
   const i = nextId();
@@ -77,6 +78,7 @@ export const lanternSvg = (x, y, k, on = true) => {
     pathSvg(`M${x - 5} ${y + 1}l5 -4l5 4Z`, m) + pathSvg(`M${x - 4} ${y + 1}h8l-1.4 11h-5.2Z`, on ? "#ffe08a" : k("#e6eaef", "#5b6170"), m, 1.2) +
     rectSvg(x - 1.4, y + 4, 2.8, 5, on ? "#fff6d0" : "#b9b4aa", 1);
 };
+
 // The front door, closed or swung open on the garden.
 export const frontDoor = (k, o_) => {
   let c, d, l, lf, xx, t;
@@ -232,6 +234,7 @@ export const garageScene = (k, open_) => {
   o += moving(open_ ? "roll" : "unroll", y, door);
   return o + rectSvg(x - 6, y - 6, w + 12, 6, mixHex(w_, "#ffffff", 0.35)) + rectSvg(x - 20, 8, w + 40, 3, w_) + lamps + eaves;
 };
+
 // The opening on its wall, in its place. What moves is a `.mv` group (its hinge or its travel in --at).
 export const openingScene = (k, t, pos, tripped = false) => {
   let x, w, c, d, lw, lx, ir, po, h, n, wd, wk, w_, y, fr, dk, alarm;
@@ -312,9 +315,10 @@ export const openingScene = (k, t, pos, tripped = false) => {
   if (t === "pet") {
     wd = k("#8f5d33", "#744a28");
     wk = mixHex(wd, "#000000", 0.3);
-    o = houseFront(k) + rectSvg(290, 0, 110, 80, wd) + pathSvg([298, 312, 330, 350, 368, 384, 394].map((x_) => `M${x_} 0q2 20 0 40t0 40`).join(""), "none", mixHex(wd, "#000000", 0.13), 0.8) +
+    o = houseFront(k) + rectSvg(290, -40, 110, 120, wd) + pathSvg([298, 312, 330, 350, 368, 384, 394].map((x_) => `M${x_} 0q2 20 0 40t0 40`).join(""), "none", mixHex(wd, "#000000", 0.13), 0.8) +
       rectSvg(306, -8, 78, 24, mixHex(wd, "#000000", 0.1), 2, `stroke="${wk}" stroke-width="1.4"`) + rectSvg(311, -6, 68, 17, mixHex(wd, "#ffffff", 0.07), 1) +
-      rectSvg(288.6, 8, 3, 9, "#aab4c1", 0.6) + rectSvg(288.6, 60, 3, 9, "#aab4c1", 0.6) + rectSvg(286, 0, 5, 80, f) + rectSvg(399, 0, 5, 80, f);
+      rectSvg(288.6, 8, 3, 9, "#aab4c1", 0.6) + rectSvg(288.6, 60, 3, 9, "#aab4c1", 0.6) + rectSvg(286, -40, 5, 120, f) +
+      rectSvg(399, -40, 5, 120, f);
     o += (o_ ? glowSvg(345, 52, 60, k("#fff2b8", "#9fb8ea"), k(0.8, 0.4)) : "") + rectSvg(314, 24, 62, 54, f, 8, `stroke="${g}" stroke-width="1.4"`) +
       [[319, 29], [371, 29], [319, 73], [371, 73]].map(([x_, y_]) => screwSvg(x_, y_, 1.4)).join("");
     if (o_) {

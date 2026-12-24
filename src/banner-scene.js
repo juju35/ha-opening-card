@@ -23,6 +23,7 @@ export const PLACES = {
   garage: "road",
   pet: "front",
 };
+
 // The outline of each opening (left, right, top, bottom), where the vibration marks stand on either side.
 export const EDGES = {
   entry: [317, 385, 8, 80],
@@ -59,22 +60,25 @@ const once = (layer, key, draw) => {
   }
   return drawn.get(key);
 };
+
 // The wall and the floor, over the whole width of the card.
 export const wallsSvg = (place, night) =>
   once("w", `${place} ${night}`, () => {
     const k = scenePalette(WALLS[place], night);
     return `<svg class="walls" width="100%" height="90" aria-hidden="true" focusable="false"><svg x="100%" overflow="visible"><g transform="translate(-456 0)">${wallSvg(k, place)}${floorSvg(k, place)}</g></svg></svg>`;
   });
+
 // The picture over them. `moved`: the opening has just changed under the user's eyes, its leaf travels to its new place.
 export const sceneSvg = (type, pos, night, { tripped = false, vibrating = false, moved = false } = {}) => {
   const kind = type in PLACES ? type : "entry";
   const art = once("s", `${kind} ${pos} ${night} ${tripped}`, () => openingScene(scenePalette(WALLS[PLACES[kind]], night), kind, pos, tripped));
   const cls = `scene sc-${kind} ${pos}${["open", "tilt"].includes(pos) ? " ajar" : ""}${tripped ? " tripped" : ""}${vibrating ? " vib" : ""}${moved ? " moved" : ""}`;
-  return `<svg class="${cls}" viewBox="200 0 256 90" aria-hidden="true" focusable="false">${art}${vibrating ? shakeMarks(kind) : ""}</svg>`;
+  return `<svg class="${cls}" viewBox="200 -30 256 120" aria-hidden="true" focusable="false">${art}${vibrating ? shakeMarks(kind) : ""}</svg>`;
 };
+
 // The front of the house, behind the pictures of a list.
 export const frontSvg = (night) =>
-  `<svg class="scene" viewBox="200 0 256 90" aria-hidden="true" focusable="false">${once("h", `house ${night}`, () => houseFront(scenePalette(WALLS.front, night), false))}</svg>`;
+  `<svg class="scene" viewBox="200 -30 256 120" aria-hidden="true" focusable="false">${once("h", `house ${night}`, () => houseFront(scenePalette(WALLS.front, night), false))}</svg>`;
 
 // The scene fades in right of the header's text, whatever its length and the card's width: --sf0 and --sf1 are where
 // the fade starts and ends in the scene. `limit`: the share of the scene the text may cover at most.
@@ -88,7 +92,7 @@ export const fitScene = (root, text, limit) => {
     range.selectNodeContents(n);
     end = Math.max(end, Math.min(n.getBoundingClientRect().right, range.getBoundingClientRect().right));
   }
-  const to = Math.round(Math.min(Math.max(end - box.left + 14, 0), box.width * limit));
+  const to = Math.round(Math.min(Math.max(end - box.left + 14, 34), box.width * limit));
   banner.style.setProperty("--sf0", `${Math.max(0, to - 34)}px`);
   banner.style.setProperty("--sf1", `${to}px`);
 };
@@ -96,7 +100,7 @@ export const fitScene = (root, text, limit) => {
 export const BANNER_SCENE_STYLE = `
   .walls { position: absolute; inset: 0; pointer-events: none; }
   /* The scene fades in after the text; --k is its scale on a narrow card. It stands on the floor's edge. */
-  .scene { position: absolute; right: 0; bottom: calc(var(--g) * (1 - var(--k, 1))); width: calc(256px * var(--k, 1)); height: calc(90px * var(--k, 1)); overflow: hidden; pointer-events: none;
+  .scene { position: absolute; right: 0; bottom: calc(var(--g) * (1 - var(--k, 1))); width: calc(256px * var(--k, 1)); height: calc(120px * var(--k, 1)); overflow: hidden; pointer-events: none;
            -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); }
   /* Leaves swing on their hinge (scaleX), flaps and sashes lift (scaleY), panels slide: the movement is played when the
      opening changes, then an open leaf stirs in the draught. A garage door stays still. */

@@ -146,6 +146,7 @@ export const DECOR_PARTS = {
     </g><path d="M322 80V52M328 80V56" stroke="#8b98a8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M316 52h12l-2 -8h-8Z" fill="#8b98a8"/>`,
 };
+
 // The furniture of a place, muted, fading in after the text (`fade`), with a clearing behind the subject (`clear`:
 // x, y and the two radii).
 export const decorSvg = (k, name, dx = 0, m = undefined, clear = [344, 36, 82, 38], fade = true) => {
