@@ -39,8 +39,8 @@ export const BASE_STYLE = `
 // (banner-scene.js), the round state icon and the titles on the left.
 export const BANNER_STYLE = `${BANNER_SCENE_STYLE}
   .banner { --bh: 90px; --g: 10px; --ink-b: #17202c; --muted-b: #3f4b5b;
-            position: relative; height: var(--bh); overflow: hidden; display: flex; align-items: stretch; background: #e6efe8; color: var(--ink-b); }
-  .banner.night { --ink-b: #f2f5fa; --muted-b: #c3ccda; background: #232d2b; }
+            position: relative; height: var(--bh); overflow: hidden; display: flex; align-items: stretch; background: #f6ecdf; color: var(--ink-b); }
+  .banner.night { --ink-b: #f2f5fa; --muted-b: #c3ccda; background: #2a2521; }
   .htext { position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 8px var(--g) 14px; }
   .titles { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
   /* The pill follows the title on its row while both fit, else it wraps under it (the title then keeps the row). */
