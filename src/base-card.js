@@ -5,7 +5,7 @@ import { svgIcon } from "./icons.js";
 import { esc, intlLocale, t } from "./strings.js";
 import { itemOf, statusOf } from "./states.js";
 import { startOfDay } from "./durations.js";
-import { decorSvg, fitScene } from "./decor.js";
+import { fitScene, sceneSvg, wallsSvg } from "./banner-scene.js";
 import { openingSvg } from "./illustrations.js";
 import { BASE_STYLE } from "./styles.js";
 import { CONFIRM_GUARD_MS, HISTORY_MIN_MS, HISTORY_TTL, TICK_MS, focusSpot, isNight, isOutside, morph, watchOutside } from "./clicks-elsewhere.js";
@@ -74,6 +74,7 @@ export class OpeningBase extends HTMLElement {
     // Left (another view, a conditional card hidden): back to the defaults, popup closed without running.
     this._confirm = null;
     this._connected = false;
+    this._lastPos = null;
     this._resetView();
     this._syncClock(false);
   }
@@ -210,15 +211,15 @@ export class OpeningBase extends HTMLElement {
   // ---- The banner -----------------------------------------------------------
 
   _fitDecor() {
-    fitScene(this.shadowRoot, ".htext :is(.name, .chip, .bsub)", 0.45);
+    fitScene(this.shadowRoot, ".htext :is(.name, .chip, .bsub)", 0.4);
   }
 
-  _banner({ title, sub, cls, icon, pill, scenes = "", decor = "street", zoom = "", entity }) {
+  _banner({ title, sub, cls, icon, pill, scene = "", pictures = "", place = "front", zoom = "", entity }) {
     const night = isNight(this._hass, this._config);
     const show = this._config.show_title !== false;
     const target = entity ? ` data-entity="${esc(entity)}" role="button" tabindex="0" aria-label="${esc(title)}"` : "";
-    return `<div class="banner d-${decor}${night ? " night" : ""}${zoom ? " zoomable" : ""}">
-      ${decorSvg(decor, night)}<div class="ground"></div>
+    return `<div class="banner${night ? " night" : ""}${zoom ? " zoomable" : ""}">
+      ${wallsSvg(place, night)}${scene}
       <div class="htext">
         <div class="badge ${cls}">${svgIcon(icon)}</div>
         <div class="titles">
@@ -226,14 +227,22 @@ export class OpeningBase extends HTMLElement {
           ${sub && this._config.show_subtitle !== false ? `<span class="bsub">${esc(sub)}</span>` : ""}
         </div>
       </div>
-      ${scenes ? `<div class="bscene${entity ? " bclick" : ""}"${target}>${scenes}</div>` : ""}
+      <div class="bscene${entity ? " bclick" : ""}${pictures ? " bpics" : ""}"${target}>${pictures}</div>
       ${zoom}
     </div>`;
   }
 
-  _scene(it, small = false) {
-    const inside = small ? null : { night: isNight(this._hass, this._config) };
-    return `<div class="bv${small ? " small" : ""}">${openingSvg(it.type, it.pos, { tripped: this._tripped(it) > 0, vibrating: it.vib, inside })}</div>`;
+  // The banner's picture; its leaf travels when the opening changes while the card is shown, not when it is first drawn.
+  _scene(it) {
+    const last = this._lastPos;
+    if (last && last.id === it.id && last.pos !== it.pos) last.moved = true;
+    if (last?.id === it.id) last.pos = it.pos;
+    else this._lastPos = { id: it.id, pos: it.pos, moved: false };
+    return sceneSvg(it.type, it.pos, isNight(this._hass, this._config), { tripped: this._tripped(it) > 0, vibrating: it.vib, moved: this._lastPos.moved });
+  }
+
+  _picture(it) {
+    return `<div class="bv">${openingSvg(it.type, it.pos, { tripped: this._tripped(it) > 0, vibrating: it.vib, crop: true })}</div>`;
   }
 
   _thumb(it, cls = "") {

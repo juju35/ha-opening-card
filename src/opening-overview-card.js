@@ -2,6 +2,7 @@
 // opening-overview-card and opening-journal-card: every door and window
 // ---------------------------------------------------------------------------
 import { ICONS } from "./icons.js";
+import { frontSvg } from "./banner-scene.js";
 import { esc } from "./strings.js";
 import { autoEntities, byStatus, isAjar } from "./states.js";
 import { dayOf, fmtTime, startOfDay } from "./durations.js";
@@ -61,11 +62,11 @@ export class OpeningListBase extends OpeningBase {
   _listBanner(items, sub) {
     const sum = this._summary(items);
     const icon = sum.vib ? ICONS.vibrate : sum.cls === "ok" ? ICONS.home_lock : ICONS.door_open;
-    const scenes = items
+    const pictures = items
       .slice(0, 2)
-      .map((i) => this._scene(i, true))
+      .map((i) => this._picture(i))
       .join("");
-    return this._banner({ title: this._config.title || this._t("openings"), sub, cls: sum.cls, icon, pill: sum.pill, scenes });
+    return this._banner({ title: this._config.title || this._t("openings"), sub, cls: sum.cls, icon, pill: sum.pill, scene: frontSvg(isNight(this._hass, this._config)), pictures });
   }
 
   _shell(items, body, extraStyle = "") {

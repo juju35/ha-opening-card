@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0 - 2026-12-24
+
+### Features
+- **The opening first** in the illustrated header: the door, the window or the gate is larger, more detailed and the only thing in full colour, its place (hall, living room, kitchen, bedroom, office, bathroom, garden, street) drawn quietly behind it on textured walls and floors.
+- Its state shows at a glance: open, its leaf stands wide open on the garden and the daylight spills on the floor; a garage shows its car, a cat flap its cat; a tripped breaker lights the panel red, even behind its closed door.
+- The leaf swings, slides, tilts or rolls up when the opening changes while the card is on screen. The draught, the vibration marks and the alerts are kept.
+- Overview and Journal: larger pictures of the first two openings.
+
 ## 1.4.0 - 2026-12-22
 
 ### Features

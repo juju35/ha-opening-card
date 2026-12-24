@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
-// Illustrations: one SVG per opening type, 120 × 84, standing on the ground line (y 84)
+// Small pictures of the openings, for the tiles and the banner of a list: one SVG per type, 120 × 84, standing on
+// the ground line (y 84). The banner of a single opening has its own, larger scenes (scene-openings.js).
 // ---------------------------------------------------------------------------
-import { DECORS, outdoorsSvg } from "./decor.js";
 import { isAjar } from "./states.js";
 
 // Parts that move: a leaf swinging on a hinge (scaleX from its edge), a panel sliding (translateX), a flap or a
@@ -91,20 +91,12 @@ export const vibMarks = (type) => {
   return `<g class="vibm">${arc(l - 3, -1, 5)}${arc(l - 7, -1, 8)}${arc(rt + 3, 1, 5)}${arc(rt + 7, 1, 8)}</g>`;
 };
 
-// A picture of the house's front (doors to the outside, windows) drawn from inside the house instead, `inside` ({ night }):
-// the garden shows through it. An inner door still opens on a lit room.
-const FROM_INSIDE = ["entry", ...Object.keys(DECORS).filter((type) => DECORS[type] === "room")];
-const seenFrom = (type, picture, inside) =>
-  inside && FROM_INSIDE.includes(type)
-    ? picture.replace(/<rect class="g?in" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"\/>/, (_, x, y, w, h) => outdoorsSvg(x, y, w, h, inside.night))
-    : picture;
-
 // The picture of an opening: its type, its position as a class (open, tilt, closed) and, when it is open, a slow
 // sway of the leaf. `tripped` lights a breaker red on an electrical panel; `vibrating` (a vibration sensor on)
-// shakes a closed leaf in short bursts, between amber marks. `crop` frames the opening itself (a thumbnail),
+// shakes a closed leaf in short bursts, between amber marks. `crop` frames the opening itself (a thumbnail, a list's banner),
 // without the facade around it.
-export const openingSvg = (type, pos, { tripped = false, vibrating = false, crop = false, inside = null } = {}) =>
-  `<svg class="op op-${type} ${pos}${isAjar(pos) ? " sway" : ""}${tripped ? " tripped" : ""}${vibrating ? " vib" : ""}" viewBox="${crop ? "12 10 96 74" : "0 0 120 84"}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">${seenFrom(type, (SCENES[type] || SCENES.entry)(), inside)}${vibrating ? vibMarks(type) : ""}</svg>`;
+export const openingSvg = (type, pos, { tripped = false, vibrating = false, crop = false } = {}) =>
+  `<svg class="op op-${type} ${pos}${isAjar(pos) ? " sway" : ""}${tripped ? " tripped" : ""}${vibrating ? " vib" : ""}" viewBox="${crop ? "12 10 96 74" : "0 0 120 84"}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">${(SCENES[type] || SCENES.entry)()}${vibrating ? vibMarks(type) : ""}</svg>`;
 
 // Colors of the pictures, day and night (the `.night` class on an ancestor).
 export const SCENE_STYLE = `
