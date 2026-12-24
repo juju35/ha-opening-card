@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 - 2026-12-24
+
+### Features
+
+- Interior doors, French and sliding doors and windows have a plain wall behind them in the illustrated header: they may be in any room. What belongs to a place keeps it, drawn as in the other ha-* cards: the front door in the entrance, the hopper window in the bathroom, the electrical panel in the garage. The openings outdoors do not change.
+
 ## 1.5.0 - 2026-12-24
 
 ### Features

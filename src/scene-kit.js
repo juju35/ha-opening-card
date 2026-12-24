@@ -80,18 +80,16 @@ export const labelSvg = (x, y, t, sz, f, a = "middle", w = 700) =>
 
 // Wall and floor, by day and by night.
 export const WALLS = {
-  hall: ["#e6efe8", "#232d2b", "#b4bec8", "#46505c"],
+  entry: ["#f6ecdf", "#2a2521", "#b4bec8", "#46505c"],
   warm: ["#f6ecdf", "#2a2521", "#c08a5b", "#59402c"],
-  cool: ["#e2f0f3", "#1f2c33", "#b4bec8", "#46505c"],
-  lilac: ["#ece6fb", "#262040", "#c08a5b", "#59402c"],
-  ice: ["#e6ecfa", "#1e2538", "#c99a68", "#5b4130"],
-  aqua: ["#ddf1f4", "#1a2d35", "#c08a5b", "#59402c"],
+  bathroom: ["#ddf1f4", "#1a2d35", "#b4bec8", "#46505c"],
+  garage: ["#e6ecfa", "#1e2538", "#98a1ab", "#4b535e"],
   sky: ["#dbeefb", "#16233d", "#67b946", "#2c5a3f"],
   road: ["#dbeefb", "#16233d", "#8b949e", "#434b57"],
   front: ["#fbdcae", "#3a3027", "#98a1ab", "#4b535e"],
 };
 const SKY_WALLS = ["sky", "road"];
-const WALL_COVERS = { hall: "stripes", warm: "stripes", cool: "bricks", lilac: "stripes", aqua: "bricks", front: "boards" };
+const WALL_COVERS = { entry: "stripes", warm: "stripes", bathroom: "bricks", front: "boards" };
 export const band = (y, h, c) =>
   rectSvg(-1200, y, 1656, h, c);
 export const tiled = (w, h, inner, x, y, ww, hh, e = "") => {
@@ -167,10 +165,10 @@ export const floorSvg = (k, key) => {
   if (key === "road") {
     return o + band(80, 2.2, mixHex(c, "#ffffff", 0.35)) + tiled(26, 90, pathSvg("M6 86h14", "none", k("#ffffff", "#c3ccda"), 1.4), -1200, 82.5, 1656, 7.5);
   }
-  if (["hall", "cool"].includes(key)) {
+  if (["entry", "bathroom"].includes(key)) {
     return o + tiled(24, 90, pathSvg("M12 80v10", "none", dk, 0.9), -1200, 80, 1656, 10) + band(80, 1.4, hi) + band(81.4, 0.8, dk);
   }
-  if (key === "front") {
+  if (["front", "garage"].includes(key)) {
     return o + band(80, 3, hi) + band(83, 0.9, dk) + tiled(34, 90, pathSvg("M20 80v3", "none", dk, 0.8), -1200, 80, 1656, 3);
   }
   if (key === "earth") {

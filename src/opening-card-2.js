@@ -50,7 +50,7 @@ export class OpeningCard extends OpeningBase {
       icon: it.st.vib ? ICONS.vibrate : typeIcon(it.type, isAjar(it.pos)),
       pill: this._t(it.st.key),
       scene: this._scene(it),
-      place: PLACES[it.type] || "hall",
+      place: PLACES[it.type] || "entry",
       zoom: this._zoom(),
       entity: it.id,
     });

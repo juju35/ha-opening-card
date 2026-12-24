@@ -83,7 +83,7 @@ export const lanternSvg = (x, y, k, on = true) => {
 export const frontDoor = (k, o_) => {
   let c, d, l, lf, xx, t;
   const [x, w, y] = [326, 50, 10];
-  let o = decorSvg(k, "d_hall");
+  let o = decorSvg(k, "entry", 392);
   if (o_) {
     o += glowSvg(x + w / 2, 46, 98, k("#fff2b8", "#9fb8ea"), k(0.95, 0.35)) + doorFrame(x, w, k) + outdoorsView(x, y, w, 70, k) +
       fadeSvg(`M${x} 80H${x + w}L${x + w - 34} 90H${x - 70}Z`, k("#fff3b5", "#a9c0f0"), k(1, 0.55), k(0.5, 0.15));
@@ -111,8 +111,6 @@ export const frontDoor = (k, o_) => {
   }
   return o + (o_ || k.n ? lanternSvg(x + w + 19, 14, k, true) : lanternSvg(x + w + 19, 14, k, false));
 };
-export const drawHall = (k) =>
-  decorSvg(k, "d_hall");
 export const swungLeaf = (x, y0, y1, d, c, st = null, w = 1.4, in_ = null) => {
   let a;
   let o = pathSvg(`M${x} ${y0}L${x + d} ${y0 - 5}V${y1 + 6}L${x} ${y1}Z`, c, st, w);
@@ -247,7 +245,7 @@ export const openingScene = (k, t, pos, tripped = false) => {
     return frontDoor(k, o_);
   }
   if (t === "interior") {
-    o = drawHall(k);
+    o = "";
     [x, w] = [326, 50];
     c = k("#f4f1ea", "#b8b2a8");
     d = mixHex(c, "#6d685f", 0.4);
@@ -260,7 +258,7 @@ export const openingScene = (k, t, pos, tripped = false) => {
   }
   if (["french_single", "french"].includes(t)) {
     [x, w] = t === "french_single" ? [326, 50] : [302, 90];
-    o = decorSvg(k, "d_room") + (t === "french_single" ? plantSvg(k, 428) : "");
+    o = t === "french_single" ? plantSvg(k, 428) : "";
     if (o_) {
       o += daylight(x + w / 2, 46, k) + doorFrame(x, w, k) + outdoorsView(x, 10, w, 70, k) + spilledLight(x, w, k) +
         moving("swing", x, swungLeaf(x, 10, 80, -28, f, g, 1.3, glassOf(k)));
@@ -279,9 +277,9 @@ export const openingScene = (k, t, pos, tripped = false) => {
   }
   if (t === "sliding") {
     if (o_) {
-      return decorSvg(k, "d_room", -6) + slidingDoor(k) + plantSvg(k, 436);
+      return slidingDoor(k) + plantSvg(k, 436);
     }
-    return decorSvg(k, "d_room", -6) + plantSvg(k, 436) + rectSvg(284, 7, 124, 73, k("#48525f", "#8a97ab"), 1.5) +
+    return plantSvg(k, 436) + rectSvg(284, 7, 124, 73, k("#48525f", "#8a97ab"), 1.5) +
       glazedPane(348, 11, 56, 69, k) + moving("slide", -56, glazedPane(288, 11, 56, 69, k) + rectSvg(344, 11, 4, 69, k("#48525f", "#8a97ab")) + rectSvg(338, 38, 2.6, 16, "#dfe5eb", 1));
   }
   if (["wicket", "gate"].includes(t)) {
@@ -347,12 +345,11 @@ export const openingScene = (k, t, pos, tripped = false) => {
   }
   if (["window", "window_double", "window_tilt", "window_sliding", "hopper"].includes(t)) {
     if (tl) {
-      return decorSvg(k, t === "window" ? "kitchen" : "bedroom") + tiltedWindow(k);
+      return tiltedWindow(k);
     }
     [x, w, h] = { window: [318, 54, 50], window_double: [302, 86, 50], window_tilt: [312, 66, 50], window_sliding: [290, 110, 46], hopper: [306, 78, 30] }[t];
     y = t !== "hopper" ? 12 : 10;
-    o = decorSvg(k, ({ window: "kitchen", window_sliding: "office", window_tilt: "bedroom", hopper: "bathroom" }[t] ?? "d_room")) +
-      (["window_double", "window_tilt"].includes(t) ? plantSvg(k, 432, undefined, 0.9) : "");
+    o = (t === "hopper" ? decorSvg(k, "bathroom") : "") + (["window_double", "window_tilt"].includes(t) ? plantSvg(k, 432, undefined, 0.9) : "");
     fr = rectSvg(x - 7, y - 7, w + 14, h + 14, g, 2) + rectSvg(x - 6, y - 6, w + 12, h + 12, f, 2);
     if (!o_) {
       o += fr;
@@ -379,7 +376,7 @@ export const openingScene = (k, t, pos, tripped = false) => {
     return o + rectSvg(x - 13, y + h + 7, w + 26, 5, f, 1) + rectSvg(x - 13, y + h + 11, w + 26, 1.4, g) + (t !== "hopper" && y > 13 ? rectSvg(x - 9, y - 12, w + 18, 3, "#b98250", 1.5) + dotSvg(x - 10, y - 10.5, 2.4, "#8a5a34") + dotSvg(x + w + 10, y - 10.5, 2.4, "#8a5a34") : "");
   }
   if (t === "electrical_panel") {
-    dk = decorSvg(k, "garage", 4, k(0.62, 0.66), [345, 38, 84, 44]);
+    dk = decorSvg(k, "garage");
     alarm = tripped ? dotSvg(396, 12, 10, "#e53935", 'stroke="#fff" stroke-width="2"') + rectSvg(394.8, 6.5, 2.4, 7, "#fff", 1) + dotSvg(396, 16.2, 1.4, "#fff") : "";
     if (tripped) {
       dk += glowSvg(345, 42, 95, "#e53935", 0.42);
