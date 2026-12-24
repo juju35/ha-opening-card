@@ -1,6 +1,7 @@
 // ---------------------------------------------------------------------------
 // Styles
 // ---------------------------------------------------------------------------
+import { BANNER_SCENE_STYLE } from "./banner-scene.js";
 
 export const BASE_STYLE = `
   :host { --oc-ok: var(--success-color, #43a047); --oc-warn: var(--warning-color, #ffa600); --oc-crit: var(--error-color, #db4437);
@@ -34,27 +35,12 @@ export const BASE_STYLE = `
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 `;
 
-// The illustrated banner, 90 px, as on the other ha-* cards: a decor (decor.js), the opening's own picture on the
-// right standing on a 10 px ground strip, the round state icon and the titles on the left.
-export const BANNER_STYLE = `
-  .banner { --bh: 90px; --g: 10px; --ink-b: #2a2f3a; --muted-b: #4b5563;
-            position: relative; height: var(--bh); overflow: hidden; display: flex; align-items: stretch; background: linear-gradient(#e3f2fd, #9fd0f5); color: var(--ink-b); }
-  .banner.night { --ink-b: #fff; --muted-b: rgba(255,255,255,.76); background: linear-gradient(#14233f, #294468); }
-  .banner.d-hall { background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 8px, transparent 8px 16px), linear-gradient(#eef4ee, #cfddd0); }
-  .banner.d-hall.night { background: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 8px, transparent 8px 16px), linear-gradient(#26352f, #34463e); }
-  .banner.d-room { background: linear-gradient(#fff, #fff) 0 calc(100% - 10px) / 100% 6px no-repeat, linear-gradient(#fdf3e6, #efdcc8); }
-  .banner.d-room.night { background: linear-gradient(#3f4656, #3f4656) 0 calc(100% - 10px) / 100% 6px no-repeat, linear-gradient(#2f2723, #43362e); }
-  /* The decor fades in after the text; --k is its scale. */
-  .decor { position: absolute; right: 0; bottom: var(--g); width: calc(230px * var(--k, 1)); height: calc(80px * var(--k, 1)); overflow: hidden; pointer-events: none;
-           -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); }
-  .ground { position: absolute; left: 0; right: 0; bottom: 0; height: var(--g); background: linear-gradient(#b5bbc2, #b5bbc2) 0 0 / 100% 2px no-repeat, #9aa1a9; }
-  .night .ground { background: linear-gradient(#3a414b, #3a414b) 0 0 / 100% 2px no-repeat, #2c323b; }
-  .d-hall .ground { background: linear-gradient(#a3afb9, #a3afb9) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #a9b4be 0 1px, #bcc6ce 1px 20px); }
-  .d-hall.night .ground { background: linear-gradient(#2b323c, #2b323c) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #2f3742 0 1px, #434d5a 1px 20px); }
-  .d-room .ground { background: linear-gradient(#b98a5c, #b98a5c) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #dcb077 0 40px, #c79a5f 40px 41px); }
-  .d-room.night .ground { background: linear-gradient(#6b5335, #6b5335) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #5b4630 0 40px, #4a3825 40px 41px); }
-  .d-garden .ground { background: repeating-linear-gradient(90deg, #6fbf4b 0 22px, #5fb03e 22px 44px); }
-  .d-garden.night .ground { background: repeating-linear-gradient(90deg, #2a5f3d 0 22px, #245433 22px 44px); }
+// The illustrated banner, 90 px, as on the other ha-* cards: a wall and a floor, the opening in its place on the right
+// (banner-scene.js), the round state icon and the titles on the left.
+export const BANNER_STYLE = `${BANNER_SCENE_STYLE}
+  .banner { --bh: 90px; --g: 10px; --ink-b: #17202c; --muted-b: #3f4b5b;
+            position: relative; height: var(--bh); overflow: hidden; display: flex; align-items: stretch; background: #e6efe8; color: var(--ink-b); }
+  .banner.night { --ink-b: #f2f5fa; --muted-b: #c3ccda; background: #232d2b; }
   .htext { position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 8px var(--g) 14px; }
   .titles { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
   /* The pill follows the title on its row while both fit, else it wraps under it (the title then keeps the row). */
@@ -70,10 +56,10 @@ export const BANNER_STYLE = `
   .banner.night .badge { color: color-mix(in srgb, var(--c) 78%, #fff); background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
   .badge.crit::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--c); animation: oc-ring 1.4s ease-out infinite; }
   @keyframes oc-ring { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
-  .bscene { position: relative; flex: none; display: flex; align-items: flex-end; gap: 6px; padding: 0 14px 0 4px; margin-bottom: var(--g); }
-  .zoomable .bscene { padding-right: 36px; }
-  .bv { width: 114px; height: 80px; flex: none; }
-  .bv.small { width: 86px; height: 60px; }
+  /* The room the scene takes, which the text never enters; a tap on it opens the opening's dialog. */
+  .bscene { position: relative; flex: none; width: calc(166px * var(--k, 1)); margin-bottom: var(--g); }
+  .bpics { width: auto; display: flex; align-items: flex-end; gap: 6px; padding: 0 14px 0 4px; }
+  .bv { width: 98px; height: 76px; flex: none; }
   .bv .op { filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
   .night .bv .op { filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
   .banner .zoom { all: unset; position: absolute; z-index: 2; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
@@ -83,10 +69,10 @@ export const BANNER_STYLE = `
   .banner .zoom:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 1px; }
   .banner.night .zoom { color: #fff; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
   .bclick { cursor: pointer; }
-  /* Narrower card: fewer pictures, then none. */
-  @container oc-card (max-width: 379px) { .bv:nth-of-type(n + 2) { display: none; } }
-  @container oc-card (max-width: 299px) { .bv { width: 86px; height: 60px; } .banner { --k: .75; } }
-  @container oc-card (max-width: 219px) { .bscene, .decor { display: none; } .zoomable .htext { padding-right: 38px; } }
+  /* Narrower card: a smaller scene, fewer pictures, then none. */
+  @container oc-card (max-width: 379px) { .banner { --k: .85; } .bv:nth-of-type(n + 2) { display: none; } }
+  @container oc-card (max-width: 299px) { .banner { --k: .7; } }
+  @container oc-card (max-width: 219px) { .bscene, .scene { display: none; } .zoomable .htext { padding-right: 38px; } }
 `;
 
 export const DIALOG_STYLE = `

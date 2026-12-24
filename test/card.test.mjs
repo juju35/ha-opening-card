@@ -48,6 +48,38 @@ test("every type has its picture, which moves with the open and tilted states", 
   assert.match(oc.openingSvg("electrical_panel", "closed", { tripped: true }), /tripped/);
 });
 
+test("the banner draws every opening in its place, with ids of its own and no leftover of a missing value", () => {
+  for (const night of [false, true]) {
+    for (const type of oc.ALL_TYPES) {
+      const walls = oc.wallsSvg(oc.PLACES[type], night);
+      const seen = {};
+      for (const pos of ["closed", "open", "tilt", "unavailable"]) {
+        const svg = oc.sceneSvg(type, pos, night);
+        assert.doesNotMatch(svg + walls, /undefined|NaN|null/, `${type} ${pos}`);
+        assert.match(svg, /class="mv \w+"/, `${type} ${pos} has a moving part`);
+        const ids = [...(svg + walls).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+        assert.equal(new Set(ids).size, ids.length, `${type} ${pos}: ids`);
+        for (const [, ref] of (svg + walls).matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(ref), `${type} ${pos}: ${ref}`);
+        seen[pos] = svg.replace(/^<svg[^>]*>/, "");
+      }
+      assert.notEqual(seen.open, seen.closed, type);
+      assert.equal(seen.unavailable, seen.closed, type);
+    }
+  }
+  assert.match(oc.sceneSvg("electrical_panel", "closed", false, { tripped: true }), /#e53935/);
+  assert.match(oc.sceneSvg("window", "closed", false, { vibrating: true }), /class="vibm"/);
+});
+
+test("the leaf travels when the opening changes on screen, not when the card is first drawn", () => {
+  const shown = (state) => makeHass({ "binary_sensor.front_door": state });
+  const card = newCard(oc.OpeningMiniCard, { entity: "binary_sensor.front_door" }, shown("off"));
+  assert.doesNotMatch(html(card), /class="scene[^"]* moved/);
+  card.hass = shown("on");
+  assert.match(html(card), /class="scene sc-entry open ajar moved"/);
+  card.hass = shown("off");
+  assert.match(html(card), /class="scene sc-entry closed moved"/);
+});
+
 test("states: contacts, window handles and locks", () => {
   assert.equal(oc.posOf({ state: "on" }), "open");
   assert.equal(oc.posOf({ state: "off" }), "closed");
@@ -231,7 +263,7 @@ test("panel, pet, heating and doorbell tiles", () => {
   assert.match(offline, /15\/15 on/);
   assert.doesNotMatch(offline, /tripped/);
   assert.match(panel, /2\.4 kW/);
-  assert.match(panel, /class="op op-electrical_panel closed tripped"/);
+  assert.match(panel, /class="scene sc-electrical_panel closed tripped"/);
   const win = html(newCard(oc.OpeningCard, { entity: "binary_sensor.bedroom_window", handle: "sensor.bedroom_window_handle", climate: "climate.bedroom" }, h));
   assert.match(win, /Handle[\s\S]*Tilted/);
   assert.match(win, /Heating[\s\S]*Paused/);
@@ -435,11 +467,11 @@ test("vibration: a closed opening shaken turns amber, on every card; an open one
   const out = html(card);
   assert.match(out, /class="badge warn"/);
   assert.match(out, /Vibration just now/);
-  assert.match(out, /class="op op-window_double closed vib"[\s\S]*class="vibm"/);
+  assert.match(out, /class="scene sc-window_double closed vib"[\s\S]*class="vibm"/);
   assert.match(out, /Vibration<\/div><div class="v">Detected · /);
   assert.match(out, /class="seg vib"/);
   assert.ok(h.ws[0].entity_ids.includes(shaken.vibration));
-  assert.match(html(newCard(oc.OpeningMiniCard, shaken, h)), /class="chip warn"[\s\S]*Vibration[\s\S]*class="vibm"/);
+  assert.match(html(newCard(oc.OpeningMiniCard, shaken, h)), /class="vibm"[\s\S]*class="chip warn"[\s\S]*Vibration/);
   const calm = html(newCard(oc.OpeningCard, { entity: "binary_sensor.front_door", vibration: "binary_sensor.front_door_vibration" }, h));
   assert.match(calm, /Vibration<\/div><div class="v">Calm · /);
   assert.doesNotMatch(calm, /class="vibm"/);
