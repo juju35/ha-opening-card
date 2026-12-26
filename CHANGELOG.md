@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 - 2026-12-26
+
+### Features
+- Overview and journal: **`sort`** sets the order of the openings: `status` (the default, as before: what is open or unlocked first, then by name), `config` (as listed in `entities`) or `name`. The alerts come first in every order (#30).
+
 ## 1.6.0 - 2026-12-24
 
 ### Features

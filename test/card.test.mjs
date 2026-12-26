@@ -398,6 +398,28 @@ test("overview: default_tab and default_filter set the view it opens on, the use
   }
 });
 
+test("overview and journal: `sort` keeps the order of the list or goes by name, alerts first (#30)", () => {
+  const h = makeHass();
+  const listed = ["binary_sensor.kitchen_window", "binary_sensor.front_door"].map((entity, i) => ({ entity, name: ["Zed", "Alpha"][i] }));
+  const names = (config, Card = oc.OpeningOverviewCard) => plain(newCard(Card, { entities: listed, open_alert: 0, ...config }, h)._items().map((i) => i.name));
+  h.states["binary_sensor.kitchen_window"].state = "off";
+  h.states["binary_sensor.front_door"].state = "off";
+  assert.deepEqual(names({}), ["Alpha", "Zed"]);
+  assert.deepEqual(names({ sort: "nonsense" }), ["Alpha", "Zed"]);
+  assert.deepEqual(names({ sort: "config" }), ["Zed", "Alpha"]);
+  assert.deepEqual(names({ sort: "config" }, oc.OpeningJournalCard), ["Zed", "Alpha"]);
+  // Open is no alert: only `status` moves it to the top.
+  h.states["binary_sensor.kitchen_window"].state = "on";
+  assert.deepEqual(names({}), ["Zed", "Alpha"]);
+  assert.deepEqual(names({ sort: "name" }), ["Alpha", "Zed"]);
+  // An alert comes first in every order.
+  h.states["binary_sensor.front_door"].state = "unavailable";
+  assert.deepEqual(names({ sort: "config" }), ["Alpha", "Zed"]);
+  // Without a list, there is no order to keep: by name.
+  const auto = newCard(oc.OpeningOverviewCard, { sort: "config" }, h)._items().filter((i) => i.st.cls !== "crit").map((i) => i.name);
+  assert.deepEqual(plain(auto), plain([...auto].sort((a, b) => a.localeCompare(b))));
+});
+
 test("overview with its own list keeps the lock of each opening; journal card", async () => {
   const h = makeHass({}, { history: true });
   const card = newCard(oc.OpeningOverviewCard, { entities: [{ entity: "binary_sensor.front_door", lock: "lock.front_door" }, "binary_sensor.kitchen_window"], show_journal: false }, h);

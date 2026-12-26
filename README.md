@@ -175,6 +175,7 @@ entities:
     handle: sensor.bedroom_window_handle
   - cover.garage_door
 include_covers: true
+sort: config
 show_journal: true
 columns: 4
 default_tab: openings
@@ -204,6 +205,7 @@ open_alert: 15
 | `zoom` | mini | `true` | Detail button at the top right of the mini card: it unfolds the full card (with the same options, all of them also in the mini card's editor) and folds it back; a click outside the card folds it too. `false` removes the button |
 | `title` | overview, journal | "Openings" | Card title |
 | `entities` | overview, journal | Every door, window and opening sensor | The openings shown: entity ids, or objects with `entity` and its own options (`name`, `opening_type`, `lock`, `handle`, `battery`, `vibration`, `open_alert`) — **YAML only** for the objects. Hidden, disabled and diagnostic entities are left out of the automatic list |
+| `sort` | overview, journal | `status` | Order of the openings: `status` (what vibrates, is open or unlocked first, then by name), `config` (as listed in `entities`) or `name`. The alerts come first in every order; `config` without an `entities` list goes by name |
 | `include_covers` | overview, journal | `true` | With the automatic list, add the garage doors and gates (`cover` of the `garage` and `gate` classes), read only |
 | `show_journal` | overview | `true` | The Journal tab, next to the Openings tab |
 | `default_tab` | overview | `openings` | Tab shown first: `openings` or `log` (the Journal tab, with `show_journal`); the tabs can still be switched, and the card comes back to it once it leaves the page or gets a new config |

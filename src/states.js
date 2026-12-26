@@ -131,6 +131,15 @@ export const RANK = { crit: 0, active: 1, warn: 2, idle: 3, ok: 4 };
 export const rankOf = (st) => (st.vib ? 0.5 : RANK[st.cls]);
 export const byStatus = (a, b) => rankOf(a.st) - rankOf(b.st) || a.name.localeCompare(b.name);
 
+// The lists' `sort` option (#30): by status (the default), as listed in `entities`, or by name. The alerts come first
+// in every order; without an `entities` list there is no order to keep, so `config` then goes by name.
+export const SORTS = ["status", "config", "name"];
+export const sortItems = (items, sort, listed) => {
+  if (sort !== "config" && sort !== "name") return items.sort(byStatus);
+  const alertsFirst = (a, b) => (b.st.cls === "crit") - (a.st.cls === "crit");
+  return items.sort(sort === "config" && listed ? alertsFirst : (a, b) => alertsFirst(a, b) || a.name.localeCompare(b.name));
+};
+
 // Every door, window and opening sensor (and the garage doors and gates, read only), hidden ones aside.
 export const OPENING_CLASSES = new Set(["door", "window", "opening", "garage_door"]);
 export const autoEntities = (hass, includeCovers = true) =>

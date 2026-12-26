@@ -4,7 +4,7 @@
 import { ICONS } from "./icons.js";
 import { frontSvg } from "./banner-scene.js";
 import { esc } from "./strings.js";
-import { autoEntities, byStatus, isAjar } from "./states.js";
+import { autoEntities, byStatus, isAjar, sortItems } from "./states.js";
 import { dayOf, fmtTime, startOfDay } from "./durations.js";
 import { SCENE_STYLE } from "./illustrations.js";
 import { BANNER_STYLE, BASE_STYLE, BODY_STYLE, LIST_STYLE } from "./styles.js";
@@ -39,13 +39,17 @@ export class OpeningListBase extends OpeningBase {
     return 6;
   }
 
-  _entries() {
+  _listed() {
     const list = this._config.entities;
-    return Array.isArray(list) && list.length ? list : autoEntities(this._hass, this._config.include_covers !== false);
+    return Array.isArray(list) && list.length > 0;
+  }
+
+  _entries() {
+    return this._listed() ? this._config.entities : autoEntities(this._hass, this._config.include_covers !== false);
   }
 
   _items() {
-    return super._items().sort(byStatus);
+    return sortItems(super._items(), this._config.sort, this._listed());
   }
 
   _summary(items) {
@@ -58,11 +62,12 @@ export class OpeningListBase extends OpeningBase {
     return { cls: "ok", pill: this._t("all_closed") };
   }
 
-  // The banner of a list: its two first openings drawn (alerts and open ones come first).
+  // The banner of a list: two openings drawn, alerts and open ones first, whatever the order of the list.
   _listBanner(items, sub) {
     const sum = this._summary(items);
     const icon = sum.vib ? ICONS.vibrate : sum.cls === "ok" ? ICONS.home_lock : ICONS.door_open;
-    const pictures = items
+    const pictures = [...items]
+      .sort(byStatus)
       .slice(0, 2)
       .map((i) => this._picture(i))
       .join("");

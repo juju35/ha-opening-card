@@ -2,6 +2,7 @@
 // Visual editors (ha-form)
 // ---------------------------------------------------------------------------
 import { ALL_TYPES } from "./opening-types.js";
+import { SORTS } from "./states.js";
 import { lang, t } from "./strings.js";
 import { STRINGS } from "./i18n/strings.js";
 
@@ -69,6 +70,7 @@ export const VIEW_FIELDS = (tr) => [
 export const LIST_FIELDS = (overview, tr) => [
   { name: "title", selector: { text: {} } },
   { name: "entities", selector: { entity: { domain: ["binary_sensor", "sensor", "cover"], multiple: true } } },
+  { name: "sort", selector: { select: { mode: "dropdown", options: SORTS.map((v) => ({ value: v, label: tr(`sort_${v}`) })) } } },
   { name: "open_alert", selector: { number: { min: 0, max: 1440, mode: "box", unit_of_measurement: "min" } } },
   ...(overview ? [{ name: "columns", selector: { number: { min: 1, max: 6, mode: "slider" } } }, ...VIEW_FIELDS(tr)] : []),
   { type: "grid", name: "", schema: [...(overview ? ["show_journal"] : []), "include_covers"].map((name) => ({ name, selector: { boolean: {} } })) },
@@ -84,7 +86,7 @@ export const COMMON_FIELDS = (tr) => [
   },
 ];
 // Toggles and their defaults: a value at its default stays out of the YAML.
-export const DEFAULTS = { zoom: true, show_history: true, confirm: true, show_journal: true, include_covers: true, open_alert: 10, default_tab: "openings", default_filter: "all" };
+export const DEFAULTS = { zoom: true, show_history: true, confirm: true, show_journal: true, include_covers: true, open_alert: 10, default_tab: "openings", default_filter: "all", sort: "status" };
 
 export const toForm = (config) => {
   const data = { ...DEFAULTS, ...config };
@@ -172,7 +174,7 @@ export class OpeningOverviewCardEditor extends OpeningEditorBase {
   }
 }
 export class OpeningJournalCardEditor extends OpeningEditorBase {
-  _fields() {
-    return LIST_FIELDS(false);
+  _fields(tr) {
+    return LIST_FIELDS(false, tr);
   }
 }
