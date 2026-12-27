@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1 - 2026-12-27
+
+### Fixes
+- **Header**: in a garage, the car of the picture is a new, more detailed green one.
+
 ## 1.7.0 - 2026-12-26
 
 ### Features
