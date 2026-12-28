@@ -50,6 +50,8 @@ export const BANNER_STYLE = `${BANNER_SCENE_STYLE}
   .banner .chip { background: color-mix(in srgb, var(--c) 18%, rgba(255,255,255,.8)); color: color-mix(in srgb, var(--c) 50%, #1d1a16); }
   /* The classic header, on the card's own background. */
   .header { position: relative; display: flex; align-items: center; gap: 10px; padding: 14px 14px 2px; }
+  /* Alone in the mini card */
+  .header:last-child { padding-bottom: 14px; }
   .header .badge { background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); }
   .header .badge.bclick { cursor: pointer; }
   .header .bsub { color: var(--secondary-text-color); }
