@@ -75,7 +75,7 @@ const OP_CITY_CAR = [
   ["#ffffff", "M115 244l2 4-2 4-2-4ZM115 245.8l-1.1 2.2 1.1 2.2 1.1-2.2ZM415 244l2 4-2 4-2-4ZM415 245.8l-1.1 2.2 1.1 2.2 1.1-2.2Z"],
 ];
 // The car, its rear bumper at `x`, `w` wide, its wheels on `y`.
-const opCityCar = (x, y, w) => {
+export const opCityCar = (x, y, w) => {
   const k = w / 437;
   const parts = OP_CITY_CAR.map(([fill, d, opacity]) => `<path d="${d}" fill="${fill}"${opacity ? ` opacity="${opacity}"` : ""}/>`);
   return `<g transform="translate(${(x - 53 * k).toFixed(2)} ${(y - 288 * k).toFixed(2)}) scale(${k.toFixed(4)} ${k.toFixed(4)})">${parts.join("")}</g>`;

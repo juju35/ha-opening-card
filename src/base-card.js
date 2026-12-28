@@ -5,10 +5,11 @@ import { svgIcon } from "./icons.js";
 import { esc, intlLocale, t } from "./strings.js";
 import { itemOf, statusOf } from "./states.js";
 import { startOfDay } from "./durations.js";
-import { fitScene, sceneSvg, wallsSvg } from "./banner-scene.js";
+import { fitScene, roomBehind, sceneSvg, wallsSvg } from "./banner-scene.js";
 import { openingSvg } from "./illustrations.js";
 import { BASE_STYLE } from "./styles.js";
 import { CONFIRM_GUARD_MS, HISTORY_MIN_MS, HISTORY_TTL, TICK_MS, focusSpot, isNight, isOutside, morph, watchOutside } from "./clicks-elsewhere.js";
+import { fitRoom, roomBackdrop } from "./room-scene.js";
 
 export class OpeningBase extends HTMLElement {
   constructor() {
@@ -211,15 +212,17 @@ export class OpeningBase extends HTMLElement {
   // ---- The banner -----------------------------------------------------------
 
   _fitDecor() {
+    fitRoom(this.shadowRoot);
     fitScene(this.shadowRoot, ".htext :is(.name, .chip, .bsub)", 0.4);
   }
 
-  _banner({ title, sub, cls, icon, pill, scene = "", pictures = "", place = "front", zoom = "", entity }) {
+  _banner({ title, sub, cls, icon, pill, scene = "", pictures = "", place = "front", room = null, zoom = "", entity }) {
+    if (this._config.illustration === false) return this._plainHeader({ title, sub, cls, icon, pill, zoom, entity });
     const night = isNight(this._hass, this._config);
     const show = this._config.show_title !== false;
     const target = entity ? ` data-entity="${esc(entity)}" role="button" tabindex="0" aria-label="${esc(title)}"` : "";
     return `<div class="banner${night ? " night" : ""}${zoom ? " zoomable" : ""}">
-      ${wallsSvg(place, night)}${scene}
+      ${room ? roomBackdrop(room, night, [345, 42, 74, 48]) : wallsSvg(place, night)}${scene}
       <div class="htext">
         <div class="badge ${cls}">${svgIcon(icon)}</div>
         <div class="titles">
@@ -232,13 +235,26 @@ export class OpeningBase extends HTMLElement {
     </div>`;
   }
 
+  // The classic header (`illustration: false`): the icon, the title and the state, without a picture.
+  _plainHeader({ title, sub, cls, icon, pill, zoom, entity }) {
+    const target = entity ? ` bclick" data-entity="${esc(entity)}" role="button" tabindex="0" aria-label="${esc(title)}` : "";
+    return `<div class="header">
+      <div class="badge ${cls}${target}">${svgIcon(icon)}</div>
+      <div class="titles">
+        <div class="trow">${this._config.show_title !== false ? `<span class="name">${esc(title)}</span>` : ""}<span class="chip ${cls}" title="${esc(pill)}"><span class="dot"></span><span class="t">${esc(pill)}</span></span></div>
+        ${sub && this._config.show_subtitle !== false ? `<span class="bsub">${esc(sub)}</span>` : ""}
+      </div>
+      ${zoom}
+    </div>`;
+  }
+
   // The banner's picture; its leaf travels when the opening changes while the card is shown, not when it is first drawn.
   _scene(it) {
     const last = this._lastPos;
     if (last && last.id === it.id && last.pos !== it.pos) last.moved = true;
     if (last?.id === it.id) last.pos = it.pos;
     else this._lastPos = { id: it.id, pos: it.pos, moved: false };
-    return sceneSvg(it.type, it.pos, isNight(this._hass, this._config), { tripped: this._tripped(it) > 0, vibrating: it.vib, moved: this._lastPos.moved });
+    return sceneSvg(it.type, it.pos, isNight(this._hass, this._config), { tripped: this._tripped(it) > 0, vibrating: it.vib, moved: this._lastPos.moved, bare: !!roomBehind(this._config, it.type) });
   }
 
   _picture(it) {

@@ -48,6 +48,15 @@ export const BANNER_STYLE = `${BANNER_SCENE_STYLE}
   .name { font-size: 16px; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; }
   .bsub { font-size: 12px; line-height: 1.3; color: var(--muted-b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .banner .chip { background: color-mix(in srgb, var(--c) 18%, rgba(255,255,255,.8)); color: color-mix(in srgb, var(--c) 50%, #1d1a16); }
+  /* The classic header, on the card's own background. */
+  .header { position: relative; display: flex; align-items: center; gap: 10px; padding: 14px 14px 2px; }
+  .header .badge { background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); }
+  .header .badge.bclick { cursor: pointer; }
+  .header .bsub { color: var(--secondary-text-color); }
+  .header .zoom { all: unset; flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--secondary-text-color); }
+  .header .zoom .icon { width: 16px; height: 16px; }
+  .header .zoom:hover { background: color-mix(in srgb, var(--primary-text-color) 8%, transparent); }
+  .header .zoom:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 1px; }
   .banner.night .chip { background: color-mix(in srgb, var(--c) 30%, rgba(8,18,38,.55)); color: color-mix(in srgb, var(--c) 35%, #fff); }
   /* The round icon: the state's color, day and night; it pulses during an alert. */
   .badge { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; position: relative;

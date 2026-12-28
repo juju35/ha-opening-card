@@ -51,6 +51,7 @@ export class OpeningCard extends OpeningBase {
       pill: this._t(it.st.key),
       scene: this._scene(it),
       place: PLACES[it.type] || "entry",
+      room: roomBehind(this._config, it.type),
       zoom: this._zoom(),
       entity: it.id,
     });

@@ -5,6 +5,7 @@ import { ALL_TYPES } from "./opening-types.js";
 import { SORTS } from "./states.js";
 import { lang, t } from "./strings.js";
 import { STRINGS } from "./i18n/strings.js";
+import { ROOM_TYPES } from "./room-scene.js";
 
 export const LANGUAGES = [
   ["en", "English"],
@@ -76,22 +77,25 @@ export const LIST_FIELDS = (overview, tr) => [
   { type: "grid", name: "", schema: [...(overview ? ["show_journal"] : []), "include_covers"].map((name) => ({ name, selector: { boolean: {} } })) },
 ];
 export const COMMON_FIELDS = (tr) => [
+  { name: "illustration", selector: { boolean: {} } },
   {
     name: "illustration_theme",
     selector: { select: { mode: "dropdown", options: ["auto", "day", "night"].map((v) => ({ value: v, label: tr(`theme_${v}`) })) } },
   },
+  { name: "room_type", selector: { select: { mode: "dropdown", options: ["default", ...ROOM_TYPES].map((v) => ({ value: v, label: tr(`room_${v}`) })) } } },
   {
     name: "language",
     selector: { select: { mode: "dropdown", options: [{ value: "", label: tr("lang_auto") }, ...LANGUAGES.map(([value, label]) => ({ value, label }))] } },
   },
 ];
 // Toggles and their defaults: a value at its default stays out of the YAML.
-export const DEFAULTS = { zoom: true, show_history: true, confirm: true, show_journal: true, include_covers: true, open_alert: 10, default_tab: "openings", default_filter: "all", sort: "status" };
+export const DEFAULTS = { illustration: true, zoom: true, show_history: true, confirm: true, show_journal: true, include_covers: true, open_alert: 10, default_tab: "openings", default_filter: "all", sort: "status" };
 
 export const toForm = (config) => {
   const data = { ...DEFAULTS, ...config };
   data.opening_type ??= "auto";
   data.illustration_theme ??= "auto";
+  data.room_type ??= "default";
   data.entities = (Array.isArray(config.entities) ? config.entities : []).map((e) => (typeof e === "string" ? e : e?.entity)).filter(Boolean);
   return data;
 };
@@ -105,6 +109,7 @@ export const fromForm = (value, previous) => {
   else delete config.entities;
   if (config.opening_type === "auto") delete config.opening_type;
   if (config.illustration_theme === "auto") delete config.illustration_theme;
+  if (config.room_type === "default") delete config.room_type;
   for (const [k, v] of Object.entries(config)) {
     if (v === "" || v === undefined || v === null || (k in DEFAULTS && v === DEFAULTS[k])) delete config[k];
   }

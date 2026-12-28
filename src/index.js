@@ -10,6 +10,8 @@ import "./durations.js";
 import "./scene-kit.js";
 import "./scene-furniture.js";
 import "./scene-openings.js";
+import "./room-furniture.js";
+import "./room-scene.js";
 import "./banner-scene.js";
 import "./illustrations.js";
 import "./styles.js";

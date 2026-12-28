@@ -3,6 +3,7 @@
 // ---------------------------------------------------------------------------
 import { WALLS, countIds, floorSvg, scenePalette, wallSvg } from "./scene-kit.js";
 import { houseFront, openingScene } from "./scene-openings.js";
+import { ROOM_STYLE, roomTypeOf } from "./room-scene.js";
 
 // Where each kind of opening stands. A list of openings, of every kind, stands on the front of the house.
 export const PLACES = {
@@ -22,6 +23,12 @@ export const PLACES = {
   trapdoor: "sky",
   garage: "road",
   pet: "front",
+};
+
+// The room asked for (`room_type`) behind an opening of this kind: what is seen from outdoors stays there, but on a plain wall.
+export const roomBehind = (config, type) => {
+  const room = roomTypeOf(config);
+  return room === "none" || !["sky", "road", "front"].includes(PLACES[type]) ? room : null;
 };
 
 // The outline of each opening (left, right, top, bottom), where the vibration marks stand on either side.
@@ -69,9 +76,10 @@ export const wallsSvg = (place, night) =>
   });
 
 // The picture over them. `moved`: the opening has just changed under the user's eyes, its leaf travels to its new place.
-export const sceneSvg = (type, pos, night, { tripped = false, vibrating = false, moved = false } = {}) => {
+// `bare`: without its furniture, another room being drawn behind.
+export const sceneSvg = (type, pos, night, { tripped = false, vibrating = false, moved = false, bare = false } = {}) => {
   const kind = type in PLACES ? type : "entry";
-  const art = once("s", `${kind} ${pos} ${night} ${tripped}`, () => openingScene(scenePalette(WALLS[PLACES[kind]], night), kind, pos, tripped));
+  const art = once("s", `${kind} ${pos} ${night} ${tripped} ${bare}`, () => openingScene(scenePalette(WALLS[PLACES[kind]], night), kind, pos, tripped, bare));
   const cls = `scene sc-${kind} ${pos}${["open", "tilt"].includes(pos) ? " ajar" : ""}${tripped ? " tripped" : ""}${vibrating ? " vib" : ""}${moved ? " moved" : ""}`;
   return `<svg class="${cls}" viewBox="200 -30 256 120" aria-hidden="true" focusable="false">${art}${vibrating ? shakeMarks(kind) : ""}</svg>`;
 };
@@ -97,7 +105,7 @@ export const fitScene = (root, text, limit) => {
   banner.style.setProperty("--sf1", `${to}px`);
 };
 
-export const BANNER_SCENE_STYLE = `
+export const BANNER_SCENE_STYLE = `${ROOM_STYLE}
   .walls { position: absolute; inset: 0; pointer-events: none; }
   /* The scene fades in after the text; --k is its scale on a narrow card. It stands on the floor's edge. */
   .scene { position: absolute; right: 0; bottom: calc(var(--g) * (1 - var(--k, 1))); width: calc(256px * var(--k, 1)); height: calc(120px * var(--k, 1)); overflow: hidden; pointer-events: none;
