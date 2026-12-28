@@ -80,10 +80,10 @@ export const lanternSvg = (x, y, k, on = true) => {
 };
 
 // The front door, closed or swung open on the garden.
-export const frontDoor = (k, o_) => {
+export const frontDoor = (k, o_, bare = false) => {
   let c, d, l, lf, xx, t;
   const [x, w, y] = [326, 50, 10];
-  let o = decorSvg(k, "entry", 392);
+  let o = bare ? "" : decorSvg(k, "entry", 392);
   if (o_) {
     o += glowSvg(x + w / 2, 46, 98, k("#fff2b8", "#9fb8ea"), k(0.95, 0.35)) + doorFrame(x, w, k) + outdoorsView(x, y, w, 70, k) +
       fadeSvg(`M${x} 80H${x + w}L${x + w - 34} 90H${x - 70}Z`, k("#fff3b5", "#a9c0f0"), k(1, 0.55), k(0.5, 0.15));
@@ -234,7 +234,8 @@ export const garageScene = (k, open_) => {
 };
 
 // The opening on its wall, in its place. What moves is a `.mv` group (its hinge or its travel in --at).
-export const openingScene = (k, t, pos, tripped = false) => {
+// `bare`: without the furniture around it, when another room is drawn behind (`room_type`).
+export const openingScene = (k, t, pos, tripped = false, bare = false) => {
   let x, w, c, d, lw, lx, ir, po, h, n, wd, wk, w_, y, fr, dk, alarm;
   const o_ = ["open", "tilt"].includes(pos);
   const tl = pos === "tilt" && ["window", "window_tilt"].includes(t);
@@ -242,7 +243,7 @@ export const openingScene = (k, t, pos, tripped = false) => {
   const g = edgeOf(k);
   let o = "";
   if (t === "entry") {
-    return frontDoor(k, o_);
+    return frontDoor(k, o_, bare);
   }
   if (t === "interior") {
     o = "";
@@ -258,7 +259,7 @@ export const openingScene = (k, t, pos, tripped = false) => {
   }
   if (["french_single", "french"].includes(t)) {
     [x, w] = t === "french_single" ? [326, 50] : [302, 90];
-    o = t === "french_single" ? plantSvg(k, 428) : "";
+    o = t === "french_single" && !bare ? plantSvg(k, 428) : "";
     if (o_) {
       o += daylight(x + w / 2, 46, k) + doorFrame(x, w, k) + outdoorsView(x, 10, w, 70, k) + spilledLight(x, w, k) +
         moving("swing", x, swungLeaf(x, 10, 80, -28, f, g, 1.3, glassOf(k)));
@@ -349,7 +350,7 @@ export const openingScene = (k, t, pos, tripped = false) => {
     }
     [x, w, h] = { window: [318, 54, 50], window_double: [302, 86, 50], window_tilt: [312, 66, 50], window_sliding: [290, 110, 46], hopper: [306, 78, 30] }[t];
     y = t !== "hopper" ? 12 : 10;
-    o = (t === "hopper" ? decorSvg(k, "bathroom") : "") + (["window_double", "window_tilt"].includes(t) ? plantSvg(k, 432, undefined, 0.9) : "");
+    o = (t === "hopper" && !bare ? decorSvg(k, "bathroom") : "") + (["window_double", "window_tilt"].includes(t) && !bare ? plantSvg(k, 432, undefined, 0.9) : "");
     fr = rectSvg(x - 7, y - 7, w + 14, h + 14, g, 2) + rectSvg(x - 6, y - 6, w + 12, h + 12, f, 2);
     if (!o_) {
       o += fr;
@@ -376,7 +377,7 @@ export const openingScene = (k, t, pos, tripped = false) => {
     return o + rectSvg(x - 13, y + h + 7, w + 26, 5, f, 1) + rectSvg(x - 13, y + h + 11, w + 26, 1.4, g) + (t !== "hopper" && y > 13 ? rectSvg(x - 9, y - 12, w + 18, 3, "#b98250", 1.5) + dotSvg(x - 10, y - 10.5, 2.4, "#8a5a34") + dotSvg(x + w + 10, y - 10.5, 2.4, "#8a5a34") : "");
   }
   if (t === "electrical_panel") {
-    dk = decorSvg(k, "garage");
+    dk = bare ? "" : decorSvg(k, "garage");
     alarm = tripped ? dotSvg(396, 12, 10, "#e53935", 'stroke="#fff" stroke-width="2"') + rectSvg(394.8, 6.5, 2.4, 7, "#fff", 1) + dotSvg(396, 16.2, 1.4, "#fff") : "";
     if (tripped) {
       dk += glowSvg(345, 42, 95, "#e53935", 0.42);

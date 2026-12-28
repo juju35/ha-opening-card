@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0 - 2026-12-28
+
+### Features
+- **`illustration: false`**: the classic header, with the icon, the title and the state, without the picture.
+- **`room_type`**: choose the room behind the opening of the illustrated header: `none` for a plain wall, or one of 26 rooms (living room, bedroom, kitchen, bathroom…) with its walls, its floor and its furniture. Without it, nothing changes.
+- Both are in the visual editor.
+
+
 ## 1.7.1 - 2026-12-27
 
 ### Fixes

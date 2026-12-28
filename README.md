@@ -213,7 +213,9 @@ open_alert: 15
 | `columns` | overview | `2` | Most openings per row in the Openings tab, from `1` to `6`; a narrow card shows fewer (a tile stays at least 160 px wide, and one per row under 340 px) |
 | `show_title` | all | `true` | Show the title in the header |
 | `show_subtitle` | all | `true` | Show the line under the title (how long it has been in its state; the number of openings tracked) |
+| `illustration` | all | `true` | `false`: the classic header, with the icon, the title and the state, without the picture |
 | `illustration_theme` | all | `auto` | Day or night picture: `auto` (night with a dark Home Assistant theme, day with a light one), `day` or `night` |
+| `room_type` | all | — | The room behind the opening of the illustrated header. Not set: the usual place, by kind of opening. A gate, a garage door, a trapdoor or a cat flap stays outdoors, whatever the room. `none`: a plain wall; or a room, with its walls, its floor and its furniture: `living`, `kitchen`, `dining`, `bedroom`, `kids`, `nursery`, `teen`, `guest`, `bathroom`, `toilets`, `hallway`, `entry`, `office`, `laundry`, `garage`, `workshop`, `cellar`, `attic`, `cinema`, `gym`, `games`, `loggia`, `veranda`, `terrace`, `garden`, `pool` |
 | `language` | all | Auto | Force language: `fr`, `en`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from Home Assistant) |
 
 ## Screenshots
@@ -263,6 +265,8 @@ The header alone, with the detail button at the top right:
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/mini-card.png" alt="opening mini card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/mini-card-dark.png" alt="opening mini card, dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/mini-card-room.png" alt="a window in the kitchen, room_type: kitchen" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/mini-card-room-dark.png" alt="a window in the kitchen, room_type: kitchen, dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/mini-card-plain.png" alt="the classic header, illustration: false" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/mini-card-plain-dark.png" alt="the classic header, illustration: false, dark" width="400"> |
 
 | Light | Dark |
 |---|---|

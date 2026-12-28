@@ -549,3 +549,18 @@ test("visual editor: schema, labels and helpers set again once the language's tr
     Object.assign(oc.STRINGS.fr, fr);
   }
 });
+
+test("room_type: another room behind the opening; illustration: false, the classic header", () => {
+  const show = (config, tag = oc.OpeningCard) => html(newCard(tag, config));
+  const window_ = { entity: "binary_sensor.kitchen_window" };
+  assert.doesNotMatch(show(window_), /<svg class="room-backdrop"/);
+  assert.match(show({ ...window_, room_type: "kitchen" }), /<svg class="room-furniture"/);
+  assert.doesNotMatch(show({ ...window_, room_type: "none" }), /<svg class="room-furniture"/);
+  // Seen from outdoors, a garage door stays there
+  assert.doesNotMatch(show({ entity: "cover.garage_door", room_type: "kitchen" }), /<svg class="room-backdrop"/);
+  assert.match(show({ entity: "cover.garage_door", room_type: "none" }), /<svg class="room-backdrop"/);
+  for (const config of [{ ...window_, illustration: false }]) {
+    assert.match(show(config), /<div class="header">/);
+    assert.doesNotMatch(show(config), /class="banner|<svg class="(walls|scene)/);
+  }
+});

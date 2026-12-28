@@ -11,6 +11,7 @@ import { BANNER_STYLE, BASE_STYLE, BODY_STYLE, LIST_STYLE } from "./styles.js";
 import { isNight } from "./clicks-elsewhere.js";
 import { OpeningBase } from "./base-card.js";
 import { dayBar } from "./opening-card-2.js";
+import { roomTypeOf } from "./room-scene.js";
 
 export const FILTERS = ["all", "open", "unlocked", "alert"];
 export const FILTER_CLS = { all: "", open: "active", unlocked: "warn", alert: "crit" };
@@ -65,13 +66,14 @@ export class OpeningListBase extends OpeningBase {
   // The banner of a list: two openings drawn, alerts and open ones first, whatever the order of the list.
   _listBanner(items, sub) {
     const sum = this._summary(items);
+    const room = roomTypeOf(this._config);
     const icon = sum.vib ? ICONS.vibrate : sum.cls === "ok" ? ICONS.home_lock : ICONS.door_open;
     const pictures = [...items]
       .sort(byStatus)
       .slice(0, 2)
       .map((i) => this._picture(i))
       .join("");
-    return this._banner({ title: this._config.title || this._t("openings"), sub, cls: sum.cls, icon, pill: sum.pill, scene: frontSvg(isNight(this._hass, this._config)), pictures });
+    return this._banner({ title: this._config.title || this._t("openings"), sub, cls: sum.cls, icon, pill: sum.pill, scene: room ? "" : frontSvg(isNight(this._hass, this._config)), room, pictures });
   }
 
   _shell(items, body, extraStyle = "") {

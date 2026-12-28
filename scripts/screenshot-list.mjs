@@ -31,6 +31,8 @@ export const shots = twins([
   { file: "card-pet", type: "opening-card", width: 420, config: { entity: "binary_sensor.cat_flap", lock: "lock.cat_flap", pet: "binary_sensor.cat_presence" } },
   { file: "card-vibration", type: "opening-card", width: 420, config: SHAKEN },
   { file: "mini-card", type: "opening-mini-card", width: 400, config: FRONT },
+  { file: "mini-card-room", type: "opening-mini-card", width: 400, config: { entity: "binary_sensor.kitchen_window", room_type: "kitchen" } },
+  { file: "mini-card-plain", type: "opening-mini-card", width: 400, config: { entity: "binary_sensor.kitchen_window", illustration: false } },
   { file: "mini-card-vibration", type: "opening-mini-card", width: 400, config: SHAKEN },
   { file: "mini-card-window", type: "opening-mini-card", width: 400, config: { entity: "binary_sensor.kitchen_window", climate: "climate.kitchen" } },
   { file: "mini-card-zoomed", type: "opening-mini-card", width: 400, config: { entity: "binary_sensor.office_door" }, clicks: ['[data-action="zoom"]'] },
