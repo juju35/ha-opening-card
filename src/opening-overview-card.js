@@ -315,7 +315,7 @@ export class OpeningOverviewCard extends OvCard {
   // Its own options, then the card's.
   _full({ conf }) {
     const card = Object.fromEntries([...OPTION_KEYS, "confirm", "show_history"].filter((k) => this._config[k] !== undefined).map((k) => [k, this._config[k]]));
-    return { ...card, ...conf };
+    return { picture: true, ...card, ...conf };
   }
 }
 

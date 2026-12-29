@@ -114,6 +114,8 @@ live("a tap unfolds the full card, kept through the updates; the cross, Escape o
     return card === window.el.shadowRoot.querySelector(".ovpanel > *") && card.localName;
   });
   assert.equal(kept, "opening-card");
+  const drawn = await page.locator(".ovpanel .lead svg.op").boundingBox();
+  assert.ok(drawn.height >= 80, "the opening, large beside its tiles");
   await page.locator(".ovclose").click();
   assert.equal(await page.locator(".ovpanel").count(), 0);
   await hit.press("Enter");
@@ -329,4 +331,25 @@ live("the button of a tile is round and its icon in its middle, on a phone too",
   });
   assert.ok(seen.length >= 3);
   assert.deepEqual([...new Set(seen)], ["40,40,true,true"]);
+});
+
+live("the card folds on its header, by itself when nothing is on in it", TAG, { illustration: false, fold: "auto" }, async (page) => {
+  const now = () => page.evaluate(() => [window.el.hasAttribute("folded"), window.el.shadowRoot.querySelector(".ovfold")?.getAttribute("aria-expanded"), !!window.el.shadowRoot.querySelector(".tile")?.getBoundingClientRect().height]);
+  // Something is on, open or running there
+  assert.deepEqual(await now(), [false, "true", true]);
+  // A press anywhere on the header, which nothing else takes
+  await page.locator(".ovfold").click({ position: { x: 4, y: 4 } });
+  assert.deepEqual(await now(), [true, "false", false]);
+  await page.evaluate(() => {
+    window.el.hass = { ...window.el.hass ?? window.el._hass, themes: { darkMode: true } };
+  });
+  assert.deepEqual(await now(), [true, "false", false], "as it was left");
+  assert.equal(await page.evaluate(() => window.el._awake([{}, {}])), false);
+  const set = (fold) => page.evaluate((f) => window.el.setConfig({ ...window.el._config, fold: f }), fold);
+  await set(true);
+  assert.deepEqual(await now(), [true, "false", false]);
+  await set(false);
+  assert.deepEqual(await now(), [false, "true", true]);
+  await set(undefined);
+  assert.deepEqual(await now(), [false, undefined, true], "nothing to fold unless asked");
 });

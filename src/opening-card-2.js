@@ -3,6 +3,7 @@
 // ---------------------------------------------------------------------------
 import { ICONS, svgIcon, typeIcon } from "./icons.js";
 import { esc } from "./strings.js";
+import { isNight } from "./clicks-elsewhere.js";
 import { autoEntities, canUnlatch, isAjar } from "./states.js";
 import { dayOf, fmtTime, startOfDay } from "./durations.js";
 import { PLACES } from "./banner-scene.js";
@@ -71,7 +72,11 @@ export class OpeningCard extends OpeningBase {
     const alert = it.st.alert
       ? `<div class="alertline crit" role="status">${svgIcon(ICONS.alert)}<span>${esc(this._t("alert", { state: this._t(it.st.key), d: this._dur(it.st.min), limit: this._dur(it.alertMin) }))}</span></div>`
       : "";
-    return `<div class="content">${alert}<div class="tiles">${this._tiles(it).join("")}</div>${this._day(it)}${this._actions(it)}</div>`;
+    const tiles = `<div class="tiles">${this._tiles(it).join("")}</div>`;
+    // Without the banner, on request: the opening drawn large beside its tiles (a tile of the overview, unfolded).
+    const drawn = this._config.picture === true && this._config.illustration === false;
+    const lead = drawn ? `<div class="lead${isNight(this._hass, this._config) ? " night" : ""}"><span class="plate" aria-hidden="true">${this._picture(it)}</span>${tiles}</div>` : tiles;
+    return `<div class="content">${alert}${lead}${this._day(it)}${this._actions(it)}</div>`;
   }
 
   // ---- Tiles ------------------------------------------------------------------
