@@ -46,8 +46,8 @@ The cards read standard entities only (`binary_sensor` of the `door`, `window`, 
 - Tiles for the **doorbell** (time of the last ring, from an `event` or a `binary_sensor`), the **battery** (the sensor's own device's, found on its own), the **heating** (*Paused* when it went off after the window opened), the **pet** (inside or outside, for a pet flap), the **breakers** and the **power** of an electrical panel (a tripped breaker lights red in the picture; one offline is not counted as tripped)
 - **Illustrated header** (90 px, all cards): the opening large and in full colour in front of a plain wall, or in its place when it belongs to one (the entrance, the bathroom, the garage, the garden or the front of the house), by day and by night; an open door or window lets the daylight in, and its leaf travels when it opens or closes — the round icon and the status pill in the state color — green closed or locked, amber unlocked or shaken (vibration), blue open, red alert or unavailable
 - **Mini card**: the illustrated header alone, with a detail button at the top right that unfolds the full card; a click elsewhere folds it back
-- **Overview**: every door and window (all the door, window and opening sensors when no list is given, garage doors and gates read only), alerts first, then vibrations, with **filters** (All, Open, Unlocked, Alerts), a **Journal** tab and a `columns` option for wide cards
-- **Journal**: one 24-hour bar per opening, the longest and the last opening of the day (and the last vibration, when an opening has a vibration sensor) — as a tab of the overview or a card of its own
+- **Overview**: every door and window (all the door, window and opening sensors when no list is given, garage doors and gates read only), alerts first, then vibrations and what is open, which take the whole row; under each one its day, and the button of its lock. A tap unfolds the full card, a long press opens Home Assistant's dialog. **Filters** (All, Open, Unlocked, Alerts) from seven openings, a **journal** behind the clock and a `columns` option. A single opening gets its own header
+- **Journal**: one 24-hour bar per opening, the longest and the last opening of the day (and the last vibration, when an opening has a vibration sensor) — behind the clock of the overview or as a card of its own
 - Click a tile, an opening or the picture to open the Home Assistant more-info dialog
 - Visual editor for the four cards (no YAML needed); options left at their default stay out of the YAML
 - Keyboard and screen readers: every clickable element reachable and named; `prefers-reduced-motion` honoured
@@ -200,17 +200,18 @@ open_alert: 15
 | `pet` | card, mini | — | A pet presence (`binary_sensor` on = inside, or `device_tracker`), for a pet flap |
 | `vibration` | all | — | A vibration `binary_sensor` (on = vibration, e.g. the `vibration` class): while it reports one, a closed opening turns amber (*Vibration*, right after the alerts in the overview, counted in its pill) and its picture trembles; an open one keeps its state. A tile gives *Detected* or *Calm* with the time, and the day's vibrations are amber dots on the timeline and in the Journal (*Last vibration*) |
 | `open_alert` | all | `10` | Minutes after which an open opening turns into an alert (red, pulsing icon, alert line); `0` turns the alert off |
-| `show_history` | card, mini | `true` | Today's timeline (number of openings, total open time, 24-hour bar) |
-| `confirm` | card, mini | `true` | Ask in a popup before unlocking or opening (unlatching) the lock; locking never asks |
+| `show_history` | card, mini, overview | `true` | Today's timeline (number of openings, total open time, 24-hour bar); in the overview, the day under each tile |
+| `confirm` | card, mini, overview | `true` | Ask in a popup before unlocking or opening (unlatching) the lock (a second tap in the overview); locking never asks |
 | `zoom` | mini | `true` | Detail button at the top right of the mini card: it unfolds the full card (with the same options, all of them also in the mini card's editor) and folds it back; a click outside the card folds it too. `false` removes the button |
 | `title` | overview, journal | "Openings" | Card title |
-| `entities` | overview, journal | Every door, window and opening sensor | The openings shown: entity ids, or objects with `entity` and its own options (`name`, `opening_type`, `lock`, `handle`, `battery`, `vibration`, `open_alert`) — **YAML only** for the objects. Hidden, disabled and diagnostic entities are left out of the automatic list |
-| `sort` | overview, journal | `status` | Order of the openings: `status` (what vibrates, is open or unlocked first, then by name), `config` (as listed in `entities`) or `name`. The alerts come first in every order; `config` without an `entities` list goes by name |
+| `entities` | overview, journal | Every door, window and opening sensor | The openings shown: entity ids, or objects with `entity` and its own options (`name`, `opening_type`, `lock`, `handle`, `battery`, `vibration`, `open_alert`, and in the overview `hidden: true` to leave it out) — **YAML only** for the objects. Hidden, disabled and diagnostic entities are left out of the automatic list |
+| `sort` | overview, journal | `status` | Order of the openings: `status` (what vibrates, is open or unlocked first, then by name), `config` (as listed in `entities`) or `name`. The alerts come first in every order; `config` without an `entities` list goes by name. The tiles keep their places for a minute after they moved or the card was touched (ten seconds for a new alert), and while one is unfolded: never under a finger about to tap again. |
 | `include_covers` | overview, journal | `true` | With the automatic list, add the garage doors and gates (`cover` of the `garage` and `gate` classes), read only |
-| `show_journal` | overview | `true` | The Journal tab, next to the Openings tab |
-| `default_tab` | overview | `openings` | Tab shown first: `openings` or `log` (the Journal tab, with `show_journal`); the tabs can still be switched, and the card comes back to it once it leaves the page or gets a new config |
-| `default_filter` | overview | `all` | Filter of the Openings tab shown first: `all`, `open`, `unlocked` (with a lock among the openings, else `all`) or `alerts`; it can still be changed, as `default_tab` |
-| `columns` | overview | `2` | Most openings per row in the Openings tab, from `1` to `6`; a narrow card shows fewer (a tile stays at least 160 px wide, and one per row under 340 px) |
+| `show_journal` | overview | `true` | The journal, behind the clock of the header |
+| `default_tab` | overview | `openings` | What the card opens on: `openings` or `log` (the journal, with `show_journal`); the clock still switches, and the card comes back to it once it leaves the page or gets a new config |
+| `default_filter` | overview | `all` | Filter the card opens on: `all`, `open`, `unlocked` (with a lock among the openings, else `all`) or `alerts`; the filters are shown from seven openings, or with this option; it can still be changed, as `default_tab` |
+| `columns` | overview | `2` | Most openings per row, from `1` to `6`; a narrow card shows fewer (a tile stays at least 150 px wide) |
+| `area` | overview | — | Without a list, the openings of this room only |
 | `show_title` | all | `true` | Show the title in the header |
 | `show_subtitle` | all | `true` | Show the line under the title (how long it has been in its state; the number of openings tracked) |
 | `illustration` | all | `true` | `false`: the classic header, with the icon, the title and the state, without the picture |
@@ -286,17 +287,35 @@ Unfolded with its detail button: the full card, folded back by a click elsewhere
 
 ### Opening Overview Card
 
-Every door and window, alerts first, with the filters; garage doors and gates read only:
+Every door and window, alerts first, each with its day, and the filters of a long list; garage doors and gates read only:
 
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview.png" alt="opening overview card" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-dark.png" alt="opening overview card, dark" width="480"> |
 
-The Journal tab: the longest and last opening of the day, one 24-hour bar per opening:
+An opening unfolded under its row:
+
+| Light | Dark |
+| :---: | :---: |
+| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-open.png" alt="opening overview card, a door unfolded" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-open-dark.png" alt="opening overview card, a door unfolded, dark theme" width="480"> |
+
+With `illustration: false`:
+
+| Light | Dark |
+| :---: | :---: |
+| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-plain.png" alt="opening overview card, plain header" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-plain-dark.png" alt="opening overview card, plain header, dark theme" width="480"> |
+
+A single opening:
+
+| Light | Dark |
+| :---: | :---: |
+| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-single.png" alt="opening overview card with a single door" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-single-dark.png" alt="opening overview card with a single door, dark theme" width="480"> |
+
+The journal, behind the clock: the longest and last opening of the day, one 24-hour bar per opening:
 
 | Light | Dark |
 |---|---|
-| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-journal.png" alt="opening overview card, journal tab" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-journal-dark.png" alt="opening overview card, journal tab, dark" width="480"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-journal.png" alt="opening overview card, journal" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-journal-dark.png" alt="opening overview card, journal, dark" width="480"> |
 
 With vibration sensors: the shaken window comes right after the alerts, the header counts the vibrations:
 
@@ -304,11 +323,11 @@ With vibration sensors: the shaken window comes right after the alerts, the head
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-vibration.png" alt="opening overview card with a vibration" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-vibration-dark.png" alt="opening overview card with a vibration, dark" width="480"> |
 
-Its Journal tab: the day's vibrations as amber dots on each bar, and the last vibration of the day:
+Its journal: the day's vibrations as amber dots on each bar, and the last vibration of the day:
 
 | Light | Dark |
 |---|---|
-| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-vibration-journal.png" alt="opening overview card, journal tab with vibrations" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-vibration-journal-dark.png" alt="opening overview card, journal tab with vibrations, dark" width="480"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-vibration-journal.png" alt="opening overview card, journal with vibrations" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-vibration-journal-dark.png" alt="opening overview card, journal with vibrations, dark" width="480"> |
 
 ### Opening Journal Card
 

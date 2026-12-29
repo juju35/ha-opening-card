@@ -304,110 +304,15 @@ test("mini card: the banner alone, unfolding with its detail button, folding bac
   assert.doesNotMatch(html(newCard(oc.OpeningMiniCard, { entity: "binary_sensor.office_door", zoom: false })), /data-action="zoom"/);
 });
 
-test("overview: every opening on its own, alerts first, filters and the journal tab", async () => {
-  const h = makeHass({}, { history: true });
-  const card = newCard(oc.OpeningOverviewCard, {}, h);
-  const ids = oc.autoEntities(h);
-  assert.ok(ids.includes("cover.garage_door") && !ids.includes("binary_sensor.cat_presence"));
-  assert.equal(ids.length, 16);
-  assert.equal(oc.autoEntities(h, false).length, 14);
-  let out = html(card);
-  assert.match(out, /3 alerts/);
-  assert.match(out, /Open · 6/);
-  assert.match(out, /read only/);
-  const first = out.indexOf('class="door crit"');
-  assert.ok(first > 0 && first < out.indexOf('class="door ok"'));
-  click(card, { action: "filter", value: "alert" });
-  out = html(card);
-  assert.equal((out.match(/class="door /g) || []).length, 3);
-  click(card, { action: "tab", value: "journal" });
-  await tick();
-  await tick();
-  out = html(card);
-  assert.match(out, /Longest opening/);
-  assert.match(out, /class="row /);
-  card.disconnectedCallback();
-  card.connectedCallback();
-  assert.match(html(card), /class="filters"/);
-  card.disconnectedCallback();
-});
-
-test("overview: default_tab and default_filter set the view it opens on, the user changes it after (#22)", async () => {
-  const h = makeHass({}, { history: true });
-  const pressed = (out) => (out.match(/data-action="filter" data-value="(\w+)" aria-pressed="true"/) || [])[1];
-  const selected = (out) => (out.match(/data-action="tab" data-value="(\w+)" aria-selected="true"/) || [])[1];
-  // Defaults: the Openings tab, all of them.
-  let out = html(newCard(oc.OpeningOverviewCard, {}, h));
-  assert.equal(selected(out), "list");
-  assert.equal(pressed(out), "all");
-  out = html(newCard(oc.OpeningOverviewCard, { default_filter: "alerts" }, h));
-  assert.equal(pressed(out), "alert");
-  assert.equal((out.match(/class="door /g) || []).length, 3);
-  assert.equal(pressed(html(newCard(oc.OpeningOverviewCard, { default_filter: "open" }, h))), "open");
-  assert.equal(pressed(html(newCard(oc.OpeningOverviewCard, { default_filter: "nonsense" }, h))), "all");
-  // Unlocked is offered with a lock only: without one, everything is shown.
-  const noLock = newCard(oc.OpeningOverviewCard, { entities: ["binary_sensor.kitchen_window"], default_filter: "unlocked" }, h);
-  assert.equal(pressed(html(noLock)), "all");
-  const withLock = newCard(oc.OpeningOverviewCard, { entities: [{ entity: "binary_sensor.front_door", lock: "lock.front_door" }], default_filter: "unlocked" }, h);
-  assert.equal(pressed(html(withLock)), "unlocked");
-  // The Journal tab first; without the tab (show_journal: false), the openings.
-  const card = newCard(oc.OpeningOverviewCard, { default_tab: "log", default_filter: "alerts" }, h);
-  await tick();
-  await tick();
-  assert.equal(selected(html(card)), "journal");
-  assert.match(html(card), /Longest opening/);
-  assert.doesNotMatch(html(newCard(oc.OpeningOverviewCard, { default_tab: "log", show_journal: false }, h)), /Longest opening/);
-  // Changed by the user, kept while the card stays on the page; back to the defaults once it leaves, or on a new config.
-  click(card, { action: "tab", value: "list" });
-  assert.equal(selected(html(card)), "list");
-  assert.equal(pressed(html(card)), "alert");
-  click(card, { action: "filter", value: "all" });
-  assert.equal(pressed(html(card)), "all");
-  card.hass = makeHass({}, { history: true });
-  assert.equal(pressed(html(card)), "all");
-  card.disconnectedCallback();
-  card.connectedCallback();
-  assert.equal(selected(html(card)), "journal");
-  click(card, { action: "tab", value: "list" });
-  card.setConfig({ default_tab: "openings", default_filter: "open" });
-  assert.equal(selected(html(card)), "list");
-  assert.equal(pressed(html(card)), "open");
-  card.disconnectedCallback();
-  // Visual editor of the overview only, labelled as the tabs and filters, left out of the YAML at their defaults.
-  const ed = new oc.editors[2]();
-  ed.setConfig({});
-  ed.hass = h;
-  const field = (name) => ed._form.schema.find((f) => f.name === name);
-  assert.deepEqual(plain(field("default_tab").selector.select.options), [
-    { value: "openings", label: "Openings" },
-    { value: "log", label: "Journal" },
-  ]);
-  assert.deepEqual(
-    plain(field("default_filter").selector.select.options.map((o) => o.value)),
-    ["all", "open", "unlocked", "alerts"],
-  );
-  assert.equal(ed._form.computeLabel({ name: "default_tab" }), "Default tab");
-  assert.equal(ed._form.computeLabel({ name: "default_filter" }), "Default filter");
-  assert.deepEqual(plain(oc.fromForm({ ...oc.toForm({}), default_tab: "log" }, {})), { default_tab: "log" });
-  assert.deepEqual(plain(oc.fromForm(oc.toForm({}), {})), {});
-  for (const i of [0, 1, 3]) {
-    const other = new oc.editors[i]();
-    other.setConfig({});
-    other.hass = h;
-    assert.ok(!other._form.schema.some((f) => f.name === "default_tab" || f.name === "default_filter"), `editor ${i}`);
-  }
-});
-
-test("overview and journal: `sort` keeps the order of the list or goes by name, alerts first (#30)", () => {
+test("journal: `sort` keeps the order of the list or goes by name, alerts first (#30)", () => {
   const h = makeHass();
   const listed = ["binary_sensor.kitchen_window", "binary_sensor.front_door"].map((entity, i) => ({ entity, name: ["Zed", "Alpha"][i] }));
-  const names = (config, Card = oc.OpeningOverviewCard) => plain(newCard(Card, { entities: listed, open_alert: 0, ...config }, h)._items().map((i) => i.name));
+  const names = (config, Card = oc.OpeningJournalCard) => plain(newCard(Card, { entities: listed, open_alert: 0, ...config }, h)._items().map((i) => i.name));
   h.states["binary_sensor.kitchen_window"].state = "off";
   h.states["binary_sensor.front_door"].state = "off";
   assert.deepEqual(names({}), ["Alpha", "Zed"]);
   assert.deepEqual(names({ sort: "nonsense" }), ["Alpha", "Zed"]);
   assert.deepEqual(names({ sort: "config" }), ["Zed", "Alpha"]);
-  assert.deepEqual(names({ sort: "config" }, oc.OpeningJournalCard), ["Zed", "Alpha"]);
   // Open is no alert: only `status` moves it to the top.
   h.states["binary_sensor.kitchen_window"].state = "on";
   assert.deepEqual(names({}), ["Zed", "Alpha"]);
@@ -416,16 +321,16 @@ test("overview and journal: `sort` keeps the order of the list or goes by name, 
   h.states["binary_sensor.front_door"].state = "unavailable";
   assert.deepEqual(names({ sort: "config" }), ["Alpha", "Zed"]);
   // Without a list, there is no order to keep: by name.
-  const auto = newCard(oc.OpeningOverviewCard, { sort: "config" }, h)._items().filter((i) => i.st.cls !== "crit").map((i) => i.name);
+  const auto = newCard(oc.OpeningJournalCard, { sort: "config" }, h)._items().filter((i) => i.st.cls !== "crit").map((i) => i.name);
   assert.deepEqual(plain(auto), plain([...auto].sort((a, b) => a.localeCompare(b))));
 });
 
-test("overview with its own list keeps the lock of each opening; journal card", async () => {
+test("the automatic list; the journal card", async () => {
   const h = makeHass({}, { history: true });
-  const card = newCard(oc.OpeningOverviewCard, { entities: [{ entity: "binary_sensor.front_door", lock: "lock.front_door" }, "binary_sensor.kitchen_window"], show_journal: false }, h);
-  const out = html(card);
-  assert.doesNotMatch(out, /role="tablist"/);
-  assert.match(out, /Front door[\s\S]*Locked for 8 min/);
+  const ids = oc.autoEntities(h);
+  assert.ok(ids.includes("cover.garage_door") && !ids.includes("binary_sensor.cat_presence"));
+  assert.equal(ids.length, 16);
+  assert.equal(oc.autoEntities(h, false).length, 14);
   const journal = newCard(oc.OpeningJournalCard, { entities: ["binary_sensor.front_door"] }, h);
   await tick();
   await tick();
@@ -441,13 +346,6 @@ test("overview: the columns option sets the most openings per row", () => {
   assert.equal(oc.gridColumns(4), 4);
   assert.equal(oc.gridColumns("3"), 3);
   assert.equal(oc.gridColumns(12), 6);
-  const h = makeHass();
-  assert.match(html(newCard(oc.OpeningOverviewCard, {}, h)), /<div class="grid">/);
-  assert.match(html(newCard(oc.OpeningOverviewCard, { columns: 4 }, h)), /<div class="grid cols" style="--oc-cols: 4">/);
-  const ed = new oc.editors[2]();
-  ed.setConfig({});
-  ed.hass = h;
-  assert.ok(ed._form.schema.some((f) => f.name === "columns"));
 });
 
 test("editors: form data and config, defaults left out of the YAML", () => {
@@ -457,9 +355,10 @@ test("editors: form data and config, defaults left out of the YAML", () => {
   assert.equal(form.show_history, true);
   const back = plain(oc.fromForm({ ...form, open_alert: 15 }, config));
   assert.deepEqual(back, { entity: "binary_sensor.front_door", lock: "lock.front_door", open_alert: 15 });
-  const list = plain(oc.fromForm({ entities: ["binary_sensor.a", "binary_sensor.b"], show_journal: true }, { entities: [{ entity: "binary_sensor.a", lock: "lock.a" }] }));
+  const list = plain(oc.fromForm({ entities: ["binary_sensor.a", "binary_sensor.b"], include_covers: true }, { entities: [{ entity: "binary_sensor.a", lock: "lock.a" }] }));
   assert.deepEqual(list, { entities: [{ entity: "binary_sensor.a", lock: "lock.a" }, "binary_sensor.b"] });
-  for (const Editor of oc.editors) {
+  // The overview's editor is tested in a page (test/overview.test.mjs).
+  for (const Editor of oc.editors.filter((_, i) => i !== 2)) {
     const ed = new Editor();
     ed.setConfig({});
     ed.hass = makeHass();
@@ -497,28 +396,6 @@ test("vibration: a closed opening shaken turns amber, on every card; an open one
   const calm = html(newCard(oc.OpeningCard, { entity: "binary_sensor.front_door", vibration: "binary_sensor.front_door_vibration" }, h));
   assert.match(calm, /Vibration<\/div><div class="v">Calm · /);
   assert.doesNotMatch(calm, /class="vibm"/);
-});
-
-test("vibration: the overview counts it in its pill and puts it right after the alerts; the journal shows the last one", async () => {
-  const h = makeHass({}, { history: true });
-  const entities = [
-    "binary_sensor.office_door",
-    "binary_sensor.front_door",
-    { entity: "binary_sensor.living_room_window", vibration: "binary_sensor.living_room_window_vibration" },
-  ];
-  const card = newCard(oc.OpeningOverviewCard, { entities }, h);
-  const out = html(card);
-  assert.match(out, /class="chip warn" title="1 vibration"/);
-  assert.match(out, /<div class="door warn"[^>]*living_room_window[\s\S]*<div class="door active"/);
-  click(card, { action: "tab", value: "journal" });
-  await tick();
-  await tick();
-  assert.match(html(card), /class="sums three"[\s\S]*Last vibration/);
-  // Without any vibration sensor, the journal keeps its two summaries.
-  const plainCard = newCard(oc.OpeningJournalCard, { entities: ["binary_sensor.front_door"] }, makeHass({}, { history: true }));
-  await tick();
-  await tick();
-  assert.doesNotMatch(html(plainCard), /Last vibration/);
 });
 
 test("visual editor: schema, labels and helpers set again once the language's translations are in", () => {

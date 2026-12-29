@@ -1,24 +1,30 @@
 // ---------------------------------------------------------------------------
-// opening-overview-card and opening-journal-card: every door and window
+// opening-overview-card: every door and window
 // ---------------------------------------------------------------------------
-import { ICONS } from "./icons.js";
-import { frontSvg } from "./banner-scene.js";
-import { esc } from "./strings.js";
-import { autoEntities, byStatus, isAjar, sortItems } from "./states.js";
-import { dayOf, fmtTime, startOfDay } from "./durations.js";
-import { SCENE_STYLE } from "./illustrations.js";
-import { BANNER_STYLE, BASE_STYLE, BODY_STYLE, LIST_STYLE } from "./styles.js";
-import { isNight } from "./clicks-elsewhere.js";
-import { OpeningBase } from "./base-card.js";
-import { dayBar } from "./opening-card-2.js";
-import { roomTypeOf } from "./room-scene.js";
+import { ALL_TYPES } from "./opening-types.js";
+import { ICONS, svgIcon, typeIcon } from "./icons.js";
+import { esc, t } from "./strings.js";
+import { STRINGS } from "./i18n/strings.js";
+import { OPTION_KEYS, SORTS, autoEntities, byStatus, isAjar, itemOf, sortItems, statusOf } from "./states.js";
+import { dayOf, startOfDay } from "./durations.js";
+import { fitScene, frontSvg, wallsSvg } from "./banner-scene.js";
+import { SCENE_STYLE, openingSvg } from "./illustrations.js";
+import { BANNER_STYLE, FILTER_STYLE } from "./styles.js";
+import { ROOM_TYPES, fitRoom, roomBackdrop, roomTypeOf } from "./room-scene.js";
+import { TICK_MS } from "./clicks-elsewhere.js";
+import { OvCard, ovPatch } from "./overview-base.js";
+import { ovEditor } from "./overview-editor.js";
+import { VIEW_FIELDS } from "./visual-editors.js";
 
 export const FILTERS = ["all", "open", "unlocked", "alert"];
 export const FILTER_CLS = { all: "", open: "active", unlocked: "warn", alert: "crit" };
-// default_tab and default_filter (#22): the tab and the filter the overview opens on, as ha-zigbee-card does; the
-// option's value of each tab and filter.
+// default_tab and default_filter (#22): the view and the filter the overview opens on; the option's value of each.
 export const TAB_VALUES = { openings: "list", log: "journal" };
 export const FILTER_VALUES = { all: "all", open: "open", unlocked: "unlocked", alerts: "alert" };
+// Fewer openings are all seen at once: no filter then, unless the card opens on one.
+export const FILTERS_FROM = 7;
+// So many openings at most take the whole row while they are open.
+export const LARGE_MAX = 4;
 // The overview's `columns` option: a whole number from 1 to 6, or null (two columns, the default).
 export const gridColumns = (v) => {
   const n = Math.round(Number(v));
@@ -27,106 +33,48 @@ export const gridColumns = (v) => {
 export const matches = (it, f) =>
   f === "all" || (f === "open" && isAjar(it.pos)) || (f === "unlocked" && it.lockState === "unlocked") || (f === "alert" && (it.st.alert || it.st.cls === "crit"));
 
-export class OpeningListBase extends OpeningBase {
-  static getStubConfig() {
-    return {};
+const TONES = { crit: "var(--oc-crit)", active: "var(--oc-active)", warn: "var(--oc-warn)", ok: "var(--oc-ok)", idle: "var(--oc-idle)" };
+const DAY_MS = 86400000;
+const OWN_WORDS = { ov_title: "openings", ov_none: "none_found" };
+
+export class OpeningOverviewCard extends OvCard {
+  static tag = "opening-overview-card";
+  static full = "opening-card";
+  static defaults = { illustration: true, illustration_theme: "auto", room_type: "default", columns: 2, open_alert: 10, include_covers: true, show_journal: true, show_history: true, confirm: true, default_tab: "openings", default_filter: "all" };
+  static styles = `
+    :host { --oc-ok: var(--success-color, #43a047); --oc-warn: var(--warning-color, #ffa600); --oc-crit: var(--error-color, #db4437);
+            --oc-idle: var(--secondary-text-color, #9e9e9e); --oc-active: var(--info-color, #039be5); --oc-accent: #9a6a3a; }
+    .active { --c: var(--oc-active); } .warn { --c: var(--oc-warn); } .crit { --c: var(--oc-crit); }
+    .active, .warn, .crit { --ink: color-mix(in srgb, var(--c) 45%, var(--primary-text-color, #212121)); }
+    ${SCENE_STYLE}${BANNER_STYLE}${FILTER_STYLE}
+    .icon { width: 20px; height: 20px; fill: currentColor; }
+    .banner { display: flex; background: none; } .banner > .ground { display: none; }
+    .banner .sub { font-size: 12px; }
+    .plain .badge { color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: none; }
+    .filter:not(.active, .warn, .crit) { --c: var(--oc-accent); }
+    .bscene { position: absolute; right: 0; bottom: 0; }
+    .banner:has(> .acts) .bpics { padding-right: 44px; }
+    .pic { background: #e9dccb; padding: 3px 3px 0; align-items: end; }
+    ha-card.night .pic { background: #3a3640; }
+    .tools:empty { display: none; }
+    .tools { margin-top: 12px; }
+    .tools opening-journal-card { display: grid; margin: -14px -12px -16px; --ov-head: none; --ha-card-background: transparent; --ha-card-box-shadow: none; --ha-card-border-width: 0; }
+    /* The day: open in blue (red now, past its limit), on a thin line. */
+    .tile .bar { height: 6px; } .bar i { background: var(--oc-active); } .bar i.live { background: var(--t); }
+    /* At most --cols per row, fewer when a tile would get narrower than 150px. */
+    .ovgrid { grid-template-columns: repeat(auto-fill, minmax(max(150px, calc((100% - (var(--cols) - 1) * 8px) / var(--cols))), 1fr)); }
+    @container ov (max-width: 460px) { .banner:has(> .acts) .bv:nth-of-type(n + 2) { display: none; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }`;
+
+  // The labels of the editor are those of the other cards'.
+  _t(key, vars) {
+    const k = OWN_WORDS[key] || (STRINGS.en[`e_${key}`] ? `e_${key}` : key);
+    return t(this._hass, this._config, k, vars);
   }
 
-  getGridOptions() {
-    return { columns: 12, min_columns: 6, rows: "auto" };
-  }
-
-  getCardSize() {
-    return 6;
-  }
-
-  _listed() {
-    const list = this._config.entities;
-    return Array.isArray(list) && list.length > 0;
-  }
-
-  _entries() {
-    return this._listed() ? this._config.entities : autoEntities(this._hass, this._config.include_covers !== false);
-  }
-
-  _items() {
-    return sortItems(super._items(), this._config.sort, this._listed());
-  }
-
-  _summary(items) {
-    const alerts = items.filter((i) => i.st.alert || i.st.cls === "crit").length;
-    const open = items.filter((i) => isAjar(i.pos)).length;
-    const vib = items.filter((i) => i.vib).length;
-    if (alerts) return { cls: "crit", pill: alerts === 1 ? this._t("one_alert") : this._t("n_alerts", { n: alerts }) };
-    if (vib) return { cls: "warn", vib: true, pill: this._vibCount(vib) };
-    if (open) return { cls: "active", pill: this._t("n_open", { n: open }) };
-    return { cls: "ok", pill: this._t("all_closed") };
-  }
-
-  // The banner of a list: two openings drawn, alerts and open ones first, whatever the order of the list.
-  _listBanner(items, sub) {
-    const sum = this._summary(items);
-    const room = roomTypeOf(this._config);
-    const icon = sum.vib ? ICONS.vibrate : sum.cls === "ok" ? ICONS.home_lock : ICONS.door_open;
-    const pictures = [...items]
-      .sort(byStatus)
-      .slice(0, 2)
-      .map((i) => this._picture(i))
-      .join("");
-    return this._banner({ title: this._config.title || this._t("openings"), sub, cls: sum.cls, icon, pill: sum.pill, scene: room ? "" : frontSvg(isNight(this._hass, this._config)), room, pictures });
-  }
-
-  _shell(items, body, extraStyle = "") {
-    this._syncClock(true);
-    return `<style>${BASE_STYLE}${SCENE_STYLE}${BANNER_STYLE}${BODY_STYLE}${LIST_STYLE}${extraStyle}</style>
-      <ha-card class="${isNight(this._hass, this._config) ? "night" : ""}">${this._listBanner(items, this._t("n_tracked", { n: items.length }))}${body}</ha-card>`;
-  }
-
-  // ---- Journal ----------------------------------------------------------------------
-
-  _journal(items) {
-    const hist = this._history(this._historyIds(items));
-    const now = Date.now();
-    const start = startOfDay(now);
-    const days = items.map((it) => ({ it, d: dayOf(hist, it, start, now) }));
-    let longest = null;
-    let last = null;
-    let lastVib = null;
-    for (const { it, d } of days) {
-      for (const s of d.spans) {
-        if (!longest || s[1] - s[0] > longest.s[1] - longest.s[0]) longest = { it, s };
-        if (s[0] > start && (!last || s[0] > last.s[0])) last = { it, s };
-      }
-      for (const s of d.vib) if (s[0] > start && (!lastVib || s[0] > lastVib.s[0])) lastVib = { it, s };
-    }
-    const anyVib = items.some((i) => i.vibration);
-    const loc = this._locale();
-    const sum = (k, big, v, cls) => `<div class="sum ${cls}"><span class="k">${esc(this._t(k))}</span><b>${esc(big)}</b><span class="v">${esc(v)}</span></div>`;
-    const sums = `<div class="sums${anyVib ? " three" : ""}">${sum("longest", longest ? this._dur((longest.s[1] - longest.s[0]) / 60000) : "—", longest ? `${longest.it.name} · ${fmtTime(longest.s[0], loc)}` : this._t("no_opening"), "active")}${sum(
-      "last",
-      last ? this._t("ago", { d: this._dur((now - last.s[0]) / 60000) }) : "—",
-      last ? last.it.name : this._t("no_opening"),
-      "active",
-    )}${
-      anyVib
-        ? sum("last_vibration", lastVib ? this._t("ago", { d: this._dur((now - lastVib.s[0]) / 60000) }) : "—", lastVib ? lastVib.it.name : this._t("no_vibration"), "warn")
-        : ""
-    }</div>`;
-    const rows = days
-      .map(
-        ({ it, d }) => `<div class="row ${it.st.cls}" role="button" tabindex="0" data-entity="${esc(it.id)}" aria-label="${esc(`${it.name}: ${this._t(it.st.key)}, ${d.count}×${d.vibCount ? `, ${this._vibCount(d.vibCount)}` : ""}`)}">
-        ${this._thumb(it, "sm")}
-        <div class="rbody"><div class="rhead"><span class="dname">${esc(it.name)}</span><span class="rv"><b>${esc(this._t(it.st.key))}</b> · ${d.count}×</span></div>
-        ${dayBar(d, start, now, it.st.alert, true)}</div></div>`,
-      )
-      .join("");
-    return `<div class="content">${hist ? sums : ""}<div class="rows">${rows}</div>${this._axis("indent")}</div>`;
-  }
-}
-
-export class OpeningOverviewCard extends OpeningListBase {
-  static getConfigElement() {
-    return document.createElement("opening-overview-card-editor");
+  setConfig(config) {
+    this._resetView();
+    super.setConfig({ ...config, columns: gridColumns(config.columns) ?? 2 });
   }
 
   // Back to default_tab and default_filter: on a new config, and when the card leaves the page.
@@ -135,76 +83,261 @@ export class OpeningOverviewCard extends OpeningListBase {
     this._filter = null;
   }
 
-  setConfig(config) {
+  disconnectedCallback() {
+    super.disconnectedCallback();
     this._resetView();
-    super.setConfig(config);
+    clearInterval(this._clock);
+  }
+
+  _cols() {
+    return this._config.columns;
+  }
+
+  _found() {
+    const { area, include_covers } = this._config;
+    return autoEntities(this._hass, include_covers !== false).filter((id) => !area || this._areaOf(id)?.area_id === area);
+  }
+
+  // One given that Home Assistant does not know (any more) is shown unavailable, not left out.
+  _entries() {
+    const c = this._config;
+    if (!c.entities?.length) return super._entries();
+    return c.entities.map((e) => (typeof e === "string" ? { entity: e } : e)).filter((e) => e?.entity && !e.hidden);
+  }
+
+  _sort() {
+    return SORTS.includes(this._config.sort) ? this._config.sort : "status";
+  }
+
+  _collect() {
+    const listed = !!this._config.entities?.length;
+    const items = super._collect();
+    sortItems(items, this._sort(), listed);
+    const open = items.filter((x) => x.on && x.loud);
+    if (open.length <= LARGE_MAX) for (const x of open) x.whole = true;
+    return items;
+  }
+
+  // The journal card, on the page only when the journal is open: it holds the day's history of the tiles too.
+  _journalCard() {
+    const { type, title, ...rest } = this._config;
+    const config = { ...rest, entities: this._entries(), illustration: false };
+    const key = JSON.stringify(config);
+    this._feeding = true;
+    if (this._book?._ovKey !== key) {
+      const book = document.createElement("opening-journal-card");
+      const draw = book._update.bind(book);
+      book._update = () => {
+        if (book.isConnected) draw();
+        if (!this._feeding && this.isConnected && !this._busy) this._update();
+      };
+      book.setConfig(config);
+      book._ovKey = key;
+      this._book = book;
+    }
+    this._book.hass = this._hass;
+    this._feeding = false;
+    return this._book;
+  }
+
+  _item(conf) {
+    const book = (this._words ||= document.createElement("opening-journal-card"));
+    book._hass = this._hass;
+    book._config = this._config;
+    const it = itemOf(this._hass, conf, this._config);
+    const st = statusOf(it);
+    const ajar = isAjar(it.pos);
+    const loud = ajar || st.cls === "crit" || st.vib;
+    const label = this._t(st.key);
+    const tripped = book._tripped(it) > 0;
+    const lock = it.ls && !it.readOnly && it.lockState !== "unavailable" ? it.lockState : null;
+    const actions = [];
+    // No Lock button while the door stands open: the bolt would be thrown into the void.
+    if (lock === "locked") actions.push({ k: "unlock", icon: svgIcon(ICONS.lock), label: this._t("unlock"), sure: !this._asks(it) && this._config.confirm !== false && conf.confirm !== false });
+    else if (lock && !ajar) actions.push({ k: "lock", icon: svgIcon(ICONS.unlock), label: this._t("lock"), on: true });
+    return {
+      ...it,
+      conf,
+      st,
+      loud,
+      area: this._areaOf(it.id),
+      fullName: it.name,
+      state: book._since(st),
+      label,
+      sub: [book._since(st), it.readOnly ? this._t("read_only") : ""].filter(Boolean).join(" · "),
+      tone: TONES[st.cls === "ok" ? "idle" : st.cls],
+      on: loud || st.cls === "warn",
+      na: it.pos === "missing" || it.pos === "unavailable",
+      urgent: !!st.alert || st.cls === "crit",
+      rank: loud ? 2 : st.cls === "warn" ? 1 : 0,
+      kindName: this._t(`y_${it.type}`),
+      pic: openingSvg(it.type, it.pos, { tripped, vibrating: it.vib, crop: true }),
+      actions,
+      bar: null,
+    };
+  }
+
+  // The openings of the day, once their history is in.
+  _days(items) {
+    if (this._config.show_history === false) return;
+    const book = this._journalCard();
+    const hist = book._history(book._historyIds(book._items()));
+    if (!hist) return;
+    const now = Date.now();
+    const start = startOfDay(now);
+    const pct = (ms) => Number(((100 * ms) / DAY_MS).toFixed(1));
+    for (const x of items) {
+      const { spans } = dayOf(hist, x, start, now);
+      x.bar = { spans: spans.map(([a, b]) => [pct(a - start), Math.max(0.6, pct(b - a)), b >= now && x.loud]) };
+    }
+  }
+
+  _update() {
+    if (!this._config || !this._hass) return;
+    this._view = [this._activeTab(), this._filter];
+    super._update();
   }
 
   _activeTab() {
+    if (this._config.show_journal === false) return "list";
     return this._tab || TAB_VALUES[this._config.default_tab] || "list";
   }
 
-  _activeFilter() {
-    return this._filter || FILTER_VALUES[this._config.default_filter] || "all";
+  // Unlocked is only offered with a lock: without one, a default_filter of unlocked shows them all.
+  _activeFilter(items) {
+    const f = this._filter || FILTER_VALUES[this._config.default_filter] || "all";
+    return f === "unlocked" && !items.some((x) => x.ls) ? "all" : f;
   }
 
-  _action(action, value) {
-    if (action === "tab") this._tab = value;
-    else if (action === "filter") this._filter = value;
-    this._update();
+  _summary(items) {
+    this._days(items);
+    const alerts = items.filter((x) => matches(x, "alert")).length;
+    const vib = items.filter((x) => x.vib).length;
+    const open = items.filter((x) => isAjar(x.pos)).length;
+    const cls = alerts ? "crit" : vib ? "warn" : open ? "active" : "ok";
+    const one = items.length === 1;
+    const journal = this._activeTab() === "journal";
+    return {
+      icon: svgIcon(one ? (items[0].vib ? ICONS.vibrate : typeIcon(items[0].type, isAjar(items[0].pos))) : vib && !alerts ? ICONS.vibrate : cls === "ok" ? ICONS.home_lock : ICONS.door_open),
+      status: alerts ? (alerts === 1 ? this._t("one_alert") : this._t("n_alerts", { n: alerts })) : vib ? this._words._vibCount(vib) : open ? this._t("n_open", { n: open }) : this._t("all_closed"),
+      tone: TONES[cls],
+      sub: this._config.show_subtitle === false ? "" : this._t("n_tracked", { n: items.length }),
+      all: this._config.show_journal === false ? [] : [{ k: "journal", bare: true, icon: svgIcon(ICONS.history), label: this._t("journal"), on: journal }],
+    };
   }
 
-  _render() {
-    const items = this._items();
-    if (!items.length) return this._error(this._t("none_found"));
-    const journal = this._config.show_journal !== false;
-    const tab = journal && this._activeTab() === "journal" ? "journal" : "list";
-    const tabs = journal
-      ? `<div class="tabs" role="tablist" aria-label="${esc(this._t("tabs"))}">${[
-          ["list", "openings"],
-          ["journal", "journal"],
-        ]
-          .map(
-            ([id, key]) =>
-              `<button class="tab" role="tab" data-action="tab" data-value="${id}" aria-selected="${tab === id ? "true" : "false"}">${esc(this._t(key))}</button>`,
-          )
-          .join("")}</div>`
-      : "";
-    return this._shell(items, `${tabs}${tab === "journal" ? this._journal(items) : this._list(items)}`);
+  _title(items) {
+    return this._config.show_title === false ? "" : super._title(items);
   }
 
-  _list(items) {
-    const hasLocks = items.some((i) => i.ls);
-    // Unlocked is only offered with a lock: without one, a default_filter of unlocked shows them all.
-    const f = FILTERS.includes(this._activeFilter()) && (this._activeFilter() !== "unlocked" || hasLocks) ? this._activeFilter() : "all";
-    const filters = FILTERS.filter((id) => id !== "unlocked" || hasLocks)
-      .map((id) => {
-        const n = items.filter((i) => matches(i, id)).length;
-        return `<button class="filter ${FILTER_CLS[id]}" data-action="filter" data-value="${id}" aria-pressed="${f === id ? "true" : "false"}">${esc(this._t(`f_${id}`))} · ${n}</button>`;
-      })
+  // On the front of the house, or in the room asked for: two openings, alerts and open ones first, whatever the order of the list.
+  _scene(items) {
+    const night = this._night();
+    const room = roomTypeOf(this._config);
+    const pictures = [...items]
+      .sort(byStatus)
+      .slice(0, 2)
+      .map((x) => `<div class="bv">${x.pic}</div>`)
       .join("");
-    const shown = items.filter((i) => matches(i, f));
-    const doors = shown
-      .map(
-        (it) => `<div class="door ${it.st.cls}" role="button" tabindex="0" data-entity="${esc(it.id)}" aria-label="${esc(`${it.name}: ${this._since(it.st)}`)}">
-        <span class="dot"></span>${this._thumb(it)}
-        <div class="dtxt"><span class="dname">${esc(it.name)}</span><span class="dstate">${esc(this._since(it.st))}</span>${it.readOnly ? `<span class="ro">${esc(this._t("read_only"))}</span>` : ""}</div></div>`,
-      )
+    return `${room ? roomBackdrop(room, night, [345, 42, 74, 48]) : wallsSvg("front", night) + frontSvg(night)}<div class="bscene bpics">${pictures}</div>`;
+  }
+
+  _shown(items) {
+    if (this._activeTab() === "journal") return [];
+    const f = this._activeFilter(items);
+    return items.filter((x) => matches(x, f));
+  }
+
+  _filters(items) {
+    const f = this._activeFilter(items);
+    if (items.length < FILTERS_FROM && f === "all" && !this._filter) return "";
+    const hasLocks = items.some((x) => x.ls);
+    const chips = FILTERS.filter((id) => id !== "unlocked" || hasLocks)
+      .map((id) => `<button class="filter ${FILTER_CLS[id]}" data-filter="${id}" aria-pressed="${f === id}">${esc(this._t(`f_${id}`))} · ${items.filter((x) => matches(x, id)).length}</button>`)
       .join("");
-    const cols = gridColumns(this._config.columns);
-    const grid = cols ? `<div class="grid cols" style="--oc-cols: ${cols}">` : `<div class="grid">`;
-    return `<div class="content"><div class="filters">${filters}</div>${shown.length ? `${grid}${doors}</div>` : `<div class="empty">${esc(this._t("nothing"))}</div>`}</div>`;
+    return `<div class="filters">${chips}</div>${items.some((x) => matches(x, f)) ? "" : `<div class="none">${esc(this._t("nothing"))}</div>`}`;
+  }
+
+  _build() {
+    super._build();
+    this._tools = document.createElement("div");
+    this._tools.className = "tools";
+    this._card.insertBefore(this._tools, this._grid);
+    this._tools.addEventListener("click", (ev) => {
+      const chip = ev.target.closest("[data-filter]");
+      if (!chip) return;
+      ev.stopPropagation();
+      this._filter = chip.dataset.filter;
+      this._update();
+    });
+  }
+
+  _draw(items, sum) {
+    // Folded back behind the journal, or by a filter that leaves it out.
+    super._draw(items, sum);
+    this._card.classList.toggle("night", this._night());
+    const journal = items.length > 1 && this._activeTab() === "journal";
+    if (journal) {
+      const book = this._journalCard();
+      if (this._tools.firstChild !== book) this._tools.replaceChildren(book);
+      book._update();
+    } else {
+      if (this._book?.isConnected) this._book.remove();
+      ovPatch(this._tools, items.length > 1 ? this._filters(items) : "");
+    }
+    fitRoom(this.shadowRoot);
+    fitScene(this.shadowRoot, ".banner :is(.title, .sub, .pill)", 0.4);
+    // « Open for 14 min », its alert and the day's « now » go on between two updates.
+    clearInterval(this._clock);
+    this._clock = this.isConnected ? setInterval(() => !this._busy && !document.hidden && this._update(), TICK_MS) : null;
+  }
+
+  _unfold(id) {
+    if (id && this._activeTab() === "journal") this._tab = "list";
+    super._unfold(id);
+  }
+
+  // A lock that wants a code: its dialog asks for it.
+  _asks(x) {
+    return !!this._hass.states[x.lock]?.attributes?.code_format;
+  }
+
+  _act(x, k) {
+    if (this._asks(x)) this._moreInfo(x.lock);
+    else this._call("lock", k, { entity_id: x.lock });
+  }
+
+  _all() {
+    this._tab = this._activeTab() === "journal" ? "list" : "journal";
+    this._opened = null;
+  }
+
+  // Its own options, then the card's.
+  _full({ conf }) {
+    const card = Object.fromEntries([...OPTION_KEYS, "confirm", "show_history"].filter((k) => this._config[k] !== undefined).map((k) => [k, this._config[k]]));
+    return { ...card, ...conf };
   }
 }
 
-export class OpeningJournalCard extends OpeningListBase {
-  static getConfigElement() {
-    return document.createElement("opening-journal-card-editor");
-  }
+const choice = (values, label) => ({ select: { mode: "dropdown", options: values.map((value) => ({ value, label: label(value) })) } });
 
-  _render() {
-    const items = this._items();
-    if (!items.length) return this._error(this._t("none_found"));
-    return this._shell(items, this._journal(items));
-  }
-}
+export const OpeningOverviewCardEditor = ovEditor({
+  card: OpeningOverviewCard,
+  domains: ["binary_sensor", "sensor", "cover"],
+  options: ["opening_type"],
+  // An order made by hand is kept with `sort: config`: by default, what is open comes first.
+  byHand: { sort: "config" },
+  styles: `${SCENE_STYLE} .art .op { width: 46px; height: 40px; } .pick .op { width: 58px; height: 46px; }`,
+  choices: (_card, x, tr) => ALL_TYPES.map((value) => ({ option: "opening_type", value, label: tr(`y_${value}`), art: openingSvg(value, isAjar(x.pos) ? "open" : "closed", { crop: true }) })),
+  fields: (tr) => [
+    { name: "title", selector: { text: {} } },
+    { name: "area", selector: { area: {} } },
+    { name: "sort", selector: choice(SORTS, (v) => tr(`sort_${v}`)) },
+    { name: "columns", selector: { number: { min: 1, max: 6, mode: "slider" } } },
+    { name: "open_alert", selector: { number: { min: 0, max: 1440, mode: "box", unit_of_measurement: "min" } } },
+    ...VIEW_FIELDS(tr),
+    { type: "grid", name: "", schema: ["illustration", "show_history", "show_journal", "include_covers", "confirm"].map((name) => ({ name, selector: { boolean: {} } })) },
+    { name: "illustration_theme", selector: choice(["auto", "day", "night"], (v) => tr(`theme_${v}`)) },
+    { name: "room_type", selector: choice(["default", ...ROOM_TYPES], (v) => tr(`room_${v}`)) },
+  ],
+});
