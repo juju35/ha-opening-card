@@ -295,3 +295,21 @@ live("a lock that wants a code is unlocked in its dialog", TAG, {}, async (page)
   assert.equal(asked, "lock.front");
   assert.deepEqual(await calls(page), []);
 });
+
+live("a new alert takes its place ten seconds after the card was touched, by itself", TAG, {}, async (page) => {
+  const places = await page.evaluate(async () => {
+    const { el } = window;
+    const at = () => el._items.findIndex((x) => x.id === "binary_sensor.front");
+    const before = at();
+    el.shadowRoot.querySelector("ha-card").dispatchEvent(new Event("pointermove", { bubbles: true, composed: true }));
+    el._settled = Date.now() - 9700;
+    const { hass } = el;
+    el.hass = { ...hass, states: { ...hass.states, "binary_sensor.front": { ...hass.states["binary_sensor.front"], ...{ state: "on", last_changed: new Date(Date.now() - 3600000).toISOString() } } } };
+    const held = at();
+    await new Promise((r) => setTimeout(r, 600));
+    return { before, held, after: at() };
+  });
+  assert.ok(places.before > 0);
+  assert.equal(places.held, places.before);
+  assert.equal(places.after, 0);
+});

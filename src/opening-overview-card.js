@@ -168,6 +168,7 @@ export class OpeningOverviewCard extends OvCard {
       tone: TONES[st.cls === "ok" ? "idle" : st.cls],
       on: loud || st.cls === "warn",
       na: it.pos === "missing" || it.pos === "unavailable",
+      urgent: !!st.alert || st.cls === "crit",
       rank: loud ? 2 : st.cls === "warn" ? 1 : 0,
       kindName: this._t(`y_${it.type}`),
       pic: openingSvg(it.type, it.pos, { tripped, vibrating: it.vib, crop: true }),

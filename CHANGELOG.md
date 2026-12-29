@@ -8,7 +8,7 @@
 - New options: `area` (the openings of a room), `hidden` on an opening, `show_history: false` (no day under the tiles) and `confirm: false` (unlock on the first tap). With `illustration: false`, the overview fits into a page that builds it.
 - A room with a **single opening** gets that opening's own header, with its day and its lock, rather than a list of one.
 - Its visual editor lists the openings: drag them in the order you want, tap a picture to choose another one, hide one with its eye.
-- The page never jumps: a card unfolds under the row of its tile, and the tiles keep their places for a minute after they moved or the card was touched.
+- The page never jumps: a card unfolds under the row of its tile, and the tiles keep their places for a minute after they moved or the card was touched (ten seconds for a new alert).
 
 ## 1.8.0 - 2026-12-28
 
