@@ -205,7 +205,7 @@ open_alert: 15
 | `zoom` | mini | `true` | Detail button at the top right of the mini card: it unfolds the full card (with the same options, all of them also in the mini card's editor) and folds it back; a click outside the card folds it too. `false` removes the button |
 | `title` | overview, journal | "Openings" | Card title |
 | `entities` | overview, journal | Every door, window and opening sensor | The openings shown: entity ids, or objects with `entity` and its own options (`name`, `opening_type`, `lock`, `handle`, `battery`, `vibration`, `open_alert`, and in the overview `hidden: true` to leave it out) — **YAML only** for the objects. Hidden, disabled and diagnostic entities are left out of the automatic list |
-| `sort` | overview, journal | `status` | Order of the openings: `status` (what vibrates, is open or unlocked first, then by name), `config` (as listed in `entities`) or `name`. The alerts come first in every order; `config` without an `entities` list goes by name |
+| `sort` | overview, journal | `status` | Order of the openings: `status` (what vibrates, is open or unlocked first, then by name), `config` (as listed in `entities`) or `name`. The alerts come first in every order; `config` without an `entities` list goes by name. The tiles keep their places for a minute after they moved or the card was touched, and while one is unfolded: never under a finger about to tap again. |
 | `include_covers` | overview, journal | `true` | With the automatic list, add the garage doors and gates (`cover` of the `garage` and `gate` classes), read only |
 | `show_journal` | overview | `true` | The journal, behind the clock of the header |
 | `default_tab` | overview | `openings` | What the card opens on: `openings` or `log` (the journal, with `show_journal`); the clock still switches, and the card comes back to it once it leaves the page or gets a new config |
@@ -293,7 +293,7 @@ Every door and window, alerts first, each with its day, and the filters of a lon
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview.png" alt="opening overview card" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-opening-card/main/screenshots/overview-dark.png" alt="opening overview card, dark" width="480"> |
 
-An opening unfolded under the header:
+An opening unfolded under its row:
 
 | Light | Dark |
 | :---: | :---: |

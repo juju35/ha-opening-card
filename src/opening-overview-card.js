@@ -62,7 +62,7 @@ export class OpeningOverviewCard extends OvCard {
     /* The day: open in blue (red now, past its limit), on a thin line. */
     .tile .bar { height: 6px; } .bar i { background: var(--oc-active); } .bar i.live { background: var(--t); }
     /* At most --cols per row, fewer when a tile would get narrower than 150px. */
-    .tiles { grid-template-columns: repeat(auto-fill, minmax(max(150px, calc((100% - (var(--cols) - 1) * 8px) / var(--cols))), 1fr)); }
+    .ovgrid { grid-template-columns: repeat(auto-fill, minmax(max(150px, calc((100% - (var(--cols) - 1) * 8px) / var(--cols))), 1fr)); }
     @container ov (max-width: 460px) { .banner:has(> .acts) .bv:nth-of-type(n + 2) { display: none; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }`;
 
@@ -153,7 +153,7 @@ export class OpeningOverviewCard extends OvCard {
     const lock = it.ls && !it.readOnly && it.lockState !== "unavailable" ? it.lockState : null;
     const actions = [];
     // No Lock button while the door stands open: the bolt would be thrown into the void.
-    if (lock === "locked") actions.push({ k: "unlock", icon: svgIcon(ICONS.lock), label: this._t("unlock"), sure: this._config.confirm !== false && conf.confirm !== false });
+    if (lock === "locked") actions.push({ k: "unlock", icon: svgIcon(ICONS.lock), label: this._t("unlock"), sure: !this._asks(it) && this._config.confirm !== false && conf.confirm !== false });
     else if (lock && !ajar) actions.push({ k: "lock", icon: svgIcon(ICONS.unlock), label: this._t("lock"), on: true });
     return {
       ...it,
@@ -261,7 +261,7 @@ export class OpeningOverviewCard extends OvCard {
     super._build();
     this._tools = document.createElement("div");
     this._tools.className = "tools";
-    this._card.insertBefore(this._tools, this._tiles);
+    this._card.insertBefore(this._tools, this._grid);
     this._tools.addEventListener("click", (ev) => {
       const chip = ev.target.closest("[data-filter]");
       if (!chip) return;
@@ -296,8 +296,14 @@ export class OpeningOverviewCard extends OvCard {
     super._unfold(id);
   }
 
+  // A lock that wants a code: its dialog asks for it.
+  _asks(x) {
+    return !!this._hass.states[x.lock]?.attributes?.code_format;
+  }
+
   _act(x, k) {
-    this._call("lock", k, { entity_id: x.lock });
+    if (this._asks(x)) this._moreInfo(x.lock);
+    else this._call("lock", k, { entity_id: x.lock });
   }
 
   _all() {
