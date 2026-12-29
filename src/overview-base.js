@@ -67,7 +67,7 @@ export const ovShort = (name, area) => {
 const ovInDialog = (ev) => ev.composedPath().some((n) => ["ha-more-info-dialog", "ha-dialog", "dialog"].includes(n.localName));
 
 // `fold`: the card folds on its header, which stays with its buttons. `true` folded, `false` unfolded, `auto` unfolded when
-// something in it is `awake` as it is first drawn; then as it was left. Nothing to fold with a single device.
+// something in it is `awake` as it is first drawn; then as it was left..
 export const ovFoldTaps = (card) =>
   card.addEventListener?.(
     "click",
@@ -266,15 +266,16 @@ export class OvCard extends HTMLElement {
   }
 
   _draw(items, sum) {
-    const chevron = ovFold(this, items.length > 1, this._awake(items), esc(this._title(items)));
+    const chevron = ovFold(this, items.length > (this._config.fold == null ? 1 : 0), this._awake(items), esc(this._title(items)));
     const focused = this._keyboard ? this.shadowRoot.activeElement?.dataset?.k : null;
-    const lone = items.length === 1;
+    // With `fold`, a lone device keeps the header of the list: in a room of House Card, all the cards read alike.
+    const lone = items.length === 1 && this._config.fold == null;
     const cols = this._cols();
     // Those a filter leaves.
     const shown = lone ? [] : this._shown(items);
     const wide = ovWide(shown, cols);
     this._card.style.setProperty("--c", lone ? items[0].tone : sum?.tone || "var(--secondary-text-color, #8a9097)");
-    ovPatch(this._top, !items.length ? `${this._head({ title: this._title(items), sum: { icon: "", status: "", sub: "" }, scene: this._scene(items) })}<div class="none">${esc(this._t("ov_none"))}</div>` : lone ? this._single(items[0], sum) : this._head({ title: this._title(items), sum, scene: this._scene(items), chevron }));
+    ovPatch(this._top, !items.length ? `${this._head({ title: this._title(items), sum: { icon: "", status: "", sub: "" }, scene: this._scene(items) })}<div class="none">${esc(this._t("ov_none"))}</div>` : lone ? this._single(items[0], sum) : this._head({ title: this._title(items), sum: items.length === 1 ? this._one(items[0], sum) : sum, scene: this._scene(items), chevron }));
     this._tiles.hidden = !shown.length;
     this._grid.style.setProperty("--cols", cols);
     ovPatch(this._tiles, shown.map((x, i) => this._tile(x, wide.has(x.id), i)).join(""));
@@ -283,6 +284,11 @@ export class OvCard extends HTMLElement {
 
   _shown(items) {
     return items;
+  }
+
+  // The header of a list of one: how the device is, and its name. Its buttons are on its tile.
+  _one(x, sum) {
+    return { ...sum, status: x.label || sum.status, sub: x.name, all: sum.all?.filter((a) => a.k === "journal") };
   }
 
   // The room of the devices, when they are all in the same one.
