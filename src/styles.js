@@ -103,6 +103,11 @@ export const BODY_STYLE = `
                background: color-mix(in srgb, var(--oc-crit) 12%, transparent); color: var(--ink); }
   .alertline .icon { color: var(--oc-crit); }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 8px; }
+  .lead { display: flex; gap: 12px; }
+  .lead .tiles { flex: 1; min-width: 0; }
+  .plate { flex: none; box-sizing: border-box; width: 132px; min-height: 104px; padding: 6px; border-radius: 14px; display: grid; place-items: center;
+           background: color-mix(in srgb, var(--primary-text-color, #212121) 7%, transparent); }
+  .lead .bv { display: block; width: 120px; height: 92px; }
   .tile { position: relative; min-width: 0; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
           background: var(--secondary-background-color, rgba(127,127,127,.08)); }
   .tile .dot { position: absolute; top: 10px; right: 10px; }

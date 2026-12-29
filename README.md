@@ -213,6 +213,7 @@ open_alert: 15
 | `columns` | overview | `2` | Most openings per row, from `1` to `6`; a narrow card shows fewer (a tile stays at least 150 px wide) |
 | `area` | overview | — | Without a list, the openings of this room only |
 | `show_title` | all | `true` | Show the title in the header |
+| `picture` | full | `false` | Without the illustrated header (`illustration: false`), draw the opening large beside its tiles, as in a tile unfolded on the overview |
 | `show_subtitle` | all | `true` | Show the line under the title (how long it has been in its state; the number of openings tracked) |
 | `illustration` | all | `true` | `false`: the classic header, with the icon, the title and the state, without the picture |
 | `illustration_theme` | all | `auto` | Day or night picture: `auto` (night with a dark Home Assistant theme, day with a light one), `day` or `night` |

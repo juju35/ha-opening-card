@@ -114,6 +114,8 @@ live("a tap unfolds the full card, kept through the updates; the cross, Escape o
     return card === window.el.shadowRoot.querySelector(".ovpanel > *") && card.localName;
   });
   assert.equal(kept, "opening-card");
+  const drawn = await page.locator(".ovpanel .lead svg.op").boundingBox();
+  assert.ok(drawn.height >= 80, "the opening, large beside its tiles");
   await page.locator(".ovclose").click();
   assert.equal(await page.locator(".ovpanel").count(), 0);
   await hit.press("Enter");

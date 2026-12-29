@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.2 - 2026-12-29
+
+### Fixes
+- **Overview**: a tile unfolds with its door or window drawn large beside its tiles, open or closed as it is.
+
 ## 1.9.1 - 2026-12-29
 
 ### Fixes
