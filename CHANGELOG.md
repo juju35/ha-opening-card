@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.9.2 - 2026-12-29
+## 1.10.0 - 2026-12-29
+
+### Features
+- **`fold`**: the overview folds on its header, with the button of the mini cards. `auto` unfolds it when a door or a window is open. House Card (1.12.0 or later) uses it for the open rooms; nothing changes without it.
 
 ### Fixes
 - **Overview**: a tile unfolds with its door or window drawn large beside its tiles, open or closed as it is.

@@ -211,6 +211,7 @@ open_alert: 15
 | `default_tab` | overview | `openings` | What the card opens on: `openings` or `log` (the journal, with `show_journal`); the clock still switches, and the card comes back to it once it leaves the page or gets a new config |
 | `default_filter` | overview | `all` | Filter the card opens on: `all`, `open`, `unlocked` (with a lock among the openings, else `all`) or `alerts`; the filters are shown from seven openings, or with this option; it can still be changed, as `default_tab` |
 | `columns` | overview | `2` | Most openings per row, from `1` to `6`; a narrow card shows fewer (a tile stays at least 150 px wide) |
+| `fold` | overview | — | Folds the card on its header, with the button of the mini cards: `true` folded, `false` unfolded, `auto` unfolded when a door or a window is open, or something is wrong. Not set, nothing folds. **YAML only** |
 | `area` | overview | — | Without a list, the openings of this room only |
 | `show_title` | all | `true` | Show the title in the header |
 | `picture` | full | `false` | Without the illustrated header (`illustration: false`), draw the opening large beside its tiles, as in a tile unfolded on the overview |
