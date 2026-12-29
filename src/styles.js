@@ -49,7 +49,8 @@ export const BANNER_STYLE = `${BANNER_SCENE_STYLE}
   .bsub { font-size: 12px; line-height: 1.3; color: var(--muted-b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .banner .chip { background: color-mix(in srgb, var(--c) 18%, rgba(255,255,255,.8)); color: color-mix(in srgb, var(--c) 50%, #1d1a16); }
   /* The classic header, on the card's own background. */
-  .header { position: relative; display: flex; align-items: center; gap: 10px; padding: 14px 14px 2px; }
+  /* Unfolded in the overview, whose close button stands at its end; alone there, the overview is its header. */
+  .header { position: relative; display: var(--ov-head, flex); align-items: center; gap: 10px; padding: 14px calc(14px + var(--ov-close, 0px)) 2px 14px; }
   /* Alone in the mini card */
   .header:last-child { padding-bottom: 14px; }
   .header .badge { background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); }
@@ -127,37 +128,22 @@ export const BODY_STYLE = `
   @container oc-card (max-width: 300px) { .actions .btn span { display: none; } }
 `;
 
-export const LIST_STYLE = `
-  /* Tabs, as on the other ha-* cards with tabs (ha-zigbee-card, ha-media-server-card): plain text over a divider, no
-     face and no outline; the open one in the primary text color, underlined in the accent color. */
-  .tabs { display: flex; gap: 18px; margin: 12px 14px 0; border-bottom: 1px solid var(--divider-color, rgba(127,127,127,.2)); }
-  .tab { all: unset; cursor: pointer; white-space: nowrap; padding: 9px 0 7px; margin-bottom: -1px; font-size: 14px; font-weight: 500;
-         color: var(--secondary-text-color); border-bottom: 2px solid transparent; }
-  .tab:hover { color: var(--primary-text-color); }
-  .tab[aria-selected="true"] { color: var(--primary-text-color); border-bottom-color: var(--oc-accent); }
+// The overview's filters.
+export const FILTER_STYLE = `
   .filters { display: flex; flex-wrap: wrap; gap: 6px; }
   .filter { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 500; border: 1px solid var(--divider-color, rgba(127,127,127,.2)); }
   .filter[aria-pressed="true"] { background: color-mix(in srgb, var(--c, var(--oc-accent)) 14%, transparent); border-color: var(--c, var(--oc-accent)); color: var(--ink, var(--primary-text-color)); }
   .filter:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 2px; }
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  /* columns: at most --oc-cols per row, fewer when a tile would get narrower than 160px. */
-  .grid.cols { grid-template-columns: repeat(auto-fill, minmax(max(160px, calc((100% - (var(--oc-cols) - 1) * 8px) / var(--oc-cols))), 1fr)); }
-  @container oc-card (max-width: 340px) { .grid, .grid.cols { grid-template-columns: minmax(0, 1fr); } }
-  .door { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border-radius: 10px; min-width: 0;
-          background: var(--secondary-background-color, rgba(127,127,127,.08)); }
-  .door .dot { position: absolute; top: 8px; right: 8px; }
+`;
+
+export const LIST_STYLE = `
   .thumb { width: 56px; height: 44px; flex: none; border-radius: 10px; overflow: hidden; position: relative; background: #e9dccb; }
   .night .thumb, .thumb.night { background: #3a3640; }
   .thumb::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #9aa1a9; }
   .night .thumb::after, .thumb.night::after { background: #2c323b; }
   .thumb .op { position: absolute; left: 3px; right: 3px; bottom: 4px; width: auto; height: calc(100% - 8px); }
   .thumb.sm { width: 44px; height: 34px; border-radius: 8px; }
-  .dtxt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .dname { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dstate { font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ro { align-self: flex-start; font-size: 10px; color: var(--secondary-text-color); background: color-mix(in srgb, var(--primary-text-color, #212121) 8%, transparent);
-        border-radius: 5px; padding: 1px 5px; }
-  .empty { font-size: 13px; color: var(--secondary-text-color); }
   .sums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .sums.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   @container oc-card (max-width: 400px) { .sums.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -12,6 +12,7 @@ const twins = (list) =>
 const FRONT = { entity: "binary_sensor.front_door", lock: "lock.front_door", doorbell: "event.front_doorbell" };
 // A closed window shaken now (its vibration sensor on), and a list with it and a front door knocked on earlier.
 const SHAKEN = { entity: "binary_sensor.living_room_window", vibration: "binary_sensor.living_room_window_vibration" };
+const OVERVIEW = [{ entity: "binary_sensor.front_door", lock: "lock.front_door" }, "binary_sensor.kitchen_window", "binary_sensor.terrace_french_door", "binary_sensor.bathroom_hopper"];
 const VIBRATION_LIST = {
   entities: [
     { entity: "binary_sensor.front_door", lock: "lock.front_door", vibration: "binary_sensor.front_door_vibration" },
@@ -37,9 +38,13 @@ export const shots = twins([
   { file: "mini-card-window", type: "opening-mini-card", width: 400, config: { entity: "binary_sensor.kitchen_window", climate: "climate.kitchen" } },
   { file: "mini-card-zoomed", type: "opening-mini-card", width: 400, config: { entity: "binary_sensor.office_door" }, clicks: ['[data-action="zoom"]'] },
   { file: "overview", type: "opening-overview-card", width: 480, config: {} },
-  { file: "overview-journal", type: "opening-overview-card", width: 480, config: {}, clicks: ['[data-action="tab"][data-value="journal"]'] },
+  // An opening unfolded, the plain header with a list, a single opening.
+  { file: "overview-open", type: "opening-overview-card", width: 480, config: { entities: OVERVIEW }, clicks: ['[data-k="o-binary_sensor.front_door"]'] },
+  { file: "overview-plain", type: "opening-overview-card", width: 480, config: { entities: OVERVIEW, illustration: false } },
+  { file: "overview-single", type: "opening-overview-card", width: 480, config: { entities: OVERVIEW.slice(0, 1) } },
+  { file: "overview-journal", type: "opening-overview-card", width: 480, config: {}, clicks: ['[data-act="journal"]'] },
   { file: "overview-vibration", type: "opening-overview-card", width: 480, config: VIBRATION_LIST },
-  { file: "overview-vibration-journal", type: "opening-overview-card", width: 480, config: VIBRATION_LIST, clicks: ['[data-action="tab"][data-value="journal"]'] },
+  { file: "overview-vibration-journal", type: "opening-overview-card", width: 480, config: VIBRATION_LIST, clicks: ['[data-act="journal"]'] },
   { file: "journal-card", type: "opening-journal-card", width: 480, config: { entities: ["binary_sensor.front_door", "binary_sensor.patio_door", "binary_sensor.kitchen_window", "binary_sensor.garden_wicket", "cover.garage_door"] } },
 ]);
 

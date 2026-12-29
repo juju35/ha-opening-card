@@ -10,7 +10,6 @@ test("every clickable element is a button or has the button role and a tab stop"
   const cards = [
     newCard(oc.OpeningCard, { entity: "binary_sensor.front_door", lock: "lock.front_door", doorbell: "event.front_doorbell" }),
     newCard(oc.OpeningMiniCard, { entity: "binary_sensor.front_door" }),
-    newCard(oc.OpeningOverviewCard, {}),
     newCard(oc.OpeningJournalCard, {}),
   ];
   for (const card of cards) {
@@ -33,10 +32,9 @@ test("Enter and Space activate an element with the button role", () => {
   assert.equal(clicks, 2);
 });
 
-test("buttons have a name, tabs say which is selected", () => {
-  const html = newCard(oc.OpeningOverviewCard, {}).shadowRoot.innerHTML + newCard(oc.OpeningMiniCard, { entity: "binary_sensor.front_door" }).shadowRoot.innerHTML;
-  for (const b of html.match(/<button [^>]*>/g) || []) assert.match(b, /aria-label="[^"]+"|role="tab"|class="filter/, b);
-  assert.match(html, /role="tab"[^>]*aria-selected="true"/);
+test("buttons have a name (the overview: test/overview.test.mjs)", () => {
+  const html = newCard(oc.OpeningMiniCard, { entity: "binary_sensor.front_door" }).shadowRoot.innerHTML;
+  for (const b of html.match(/<button [^>]*>/g) || []) assert.match(b, /aria-label="[^"]+"/, b);
 });
 
 test("animations stop with prefers-reduced-motion", () => {

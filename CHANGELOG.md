@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.0 - 2026-12-29
+
+### Features
+- **Opening Overview, redrawn** (`custom:opening-overview-card`): what is open or in alert takes the whole row, first; each opening has its day under it and the button of its lock (unlocked on a second tap), and a tap on a tile unfolds its full card under the header instead of opening Home Assistant's dialog (now on a long press).
+- The **journal** moves behind the clock of the header, in place of the tabs, and the **filters** show from seven openings, or with `default_filter`. Every option of the former overview still works.
+- New options: `area` (the openings of a room), `hidden` on an opening, `show_history: false` (no day under the tiles) and `confirm: false` (unlock on the first tap). With `illustration: false`, the overview fits into a page that builds it.
+- A room with a **single opening** gets that opening's own header, with its day and its lock, rather than a list of one.
+- Its visual editor lists the openings: drag them in the order you want, tap a picture to choose another one, hide one with its eye.
+
 ## 1.8.0 - 2026-12-28
 
 ### Features

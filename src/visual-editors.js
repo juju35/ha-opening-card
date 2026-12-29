@@ -68,13 +68,12 @@ export const VIEW_FIELDS = (tr) => [
     selector: { select: { mode: "dropdown", options: [["all", "f_all"], ["open", "f_open"], ["unlocked", "f_unlocked"], ["alerts", "f_alert"]].map(([value, key]) => ({ value, label: tr(key) })) } },
   },
 ];
-export const LIST_FIELDS = (overview, tr) => [
+export const LIST_FIELDS = (tr) => [
   { name: "title", selector: { text: {} } },
   { name: "entities", selector: { entity: { domain: ["binary_sensor", "sensor", "cover"], multiple: true } } },
   { name: "sort", selector: { select: { mode: "dropdown", options: SORTS.map((v) => ({ value: v, label: tr(`sort_${v}`) })) } } },
   { name: "open_alert", selector: { number: { min: 0, max: 1440, mode: "box", unit_of_measurement: "min" } } },
-  ...(overview ? [{ name: "columns", selector: { number: { min: 1, max: 6, mode: "slider" } } }, ...VIEW_FIELDS(tr)] : []),
-  { type: "grid", name: "", schema: [...(overview ? ["show_journal"] : []), "include_covers"].map((name) => ({ name, selector: { boolean: {} } })) },
+  { name: "include_covers", selector: { boolean: {} } },
 ];
 export const COMMON_FIELDS = (tr) => [
   { name: "illustration", selector: { boolean: {} } },
@@ -89,7 +88,7 @@ export const COMMON_FIELDS = (tr) => [
   },
 ];
 // Toggles and their defaults: a value at its default stays out of the YAML.
-export const DEFAULTS = { illustration: true, zoom: true, show_history: true, confirm: true, show_journal: true, include_covers: true, open_alert: 10, default_tab: "openings", default_filter: "all", sort: "status" };
+export const DEFAULTS = { illustration: true, zoom: true, show_history: true, confirm: true, include_covers: true, open_alert: 10, sort: "status" };
 
 export const toForm = (config) => {
   const data = { ...DEFAULTS, ...config };
@@ -173,13 +172,8 @@ export class OpeningMiniCardEditor extends OpeningEditorBase {
     return SINGLE_FIELDS(tr, true);
   }
 }
-export class OpeningOverviewCardEditor extends OpeningEditorBase {
-  _fields(tr) {
-    return LIST_FIELDS(true, tr);
-  }
-}
 export class OpeningJournalCardEditor extends OpeningEditorBase {
   _fields(tr) {
-    return LIST_FIELDS(false, tr);
+    return LIST_FIELDS(tr);
   }
 }
