@@ -66,6 +66,11 @@ export class OpeningOverviewCard extends OvCard {
     @container ov (max-width: 460px) { .banner:has(> .acts) .bv:nth-of-type(n + 2) { display: none; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }`;
 
+  // The drawings a device of `entities` can have, for a page that lets them be chosen (see the editor).
+  static pictures(asked) {
+    return OpeningOverviewCardEditor.pictures(asked);
+  }
+
   // The labels of the editor are those of the other cards'.
   _t(key, vars) {
     const k = OWN_WORDS[key] || (STRINGS.en[`e_${key}`] ? `e_${key}` : key);
