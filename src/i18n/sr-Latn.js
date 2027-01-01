@@ -118,6 +118,7 @@ export default {
   theme_auto: "Automatski: noć uz tamnu temu, dan uz svetlu",
   theme_day: "Dan",
   theme_night: "Noć",
+  e_animations: "Animacije",
   e_illustration: "Animirana ilustracija",
   e_room_type: "Vrsta prostorije",
   room_default: "Podrazumevano",

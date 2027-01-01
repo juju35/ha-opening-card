@@ -40,7 +40,7 @@ const OWN_WORDS = { ov_title: "openings", ov_none: "none_found" };
 export class OpeningOverviewCard extends OvCard {
   static tag = "opening-overview-card";
   static full = "opening-card";
-  static defaults = { illustration: true, illustration_theme: "auto", room_type: "default", columns: 2, open_alert: 10, include_covers: true, show_journal: true, show_history: true, confirm: true, default_tab: "openings", default_filter: "all" };
+  static defaults = { illustration: true, animations: true, illustration_theme: "auto", room_type: "default", columns: 2, open_alert: 10, include_covers: true, show_journal: true, show_history: true, confirm: true, default_tab: "openings", default_filter: "all" };
   static styles = `
     :host { --oc-ok: var(--success-color, #43a047); --oc-warn: var(--warning-color, #ffa600); --oc-crit: var(--error-color, #db4437);
             --oc-idle: var(--secondary-text-color, #9e9e9e); --oc-active: var(--info-color, #039be5); --oc-accent: #9a6a3a; }
@@ -341,7 +341,7 @@ export const OpeningOverviewCardEditor = ovEditor({
     { name: "columns", selector: { number: { min: 1, max: 6, mode: "slider" } } },
     { name: "open_alert", selector: { number: { min: 0, max: 1440, mode: "box", unit_of_measurement: "min" } } },
     ...VIEW_FIELDS(tr),
-    { type: "grid", name: "", schema: ["illustration", "show_history", "show_journal", "include_covers", "confirm"].map((name) => ({ name, selector: { boolean: {} } })) },
+    { type: "grid", name: "", schema: ["illustration", "animations", "show_history", "show_journal", "include_covers", "confirm"].map((name) => ({ name, selector: { boolean: {} } })) },
     { name: "illustration_theme", selector: choice(["auto", "day", "night"], (v) => tr(`theme_${v}`)) },
     { name: "room_type", selector: choice(["default", ...ROOM_TYPES], (v) => tr(`room_${v}`)) },
   ],

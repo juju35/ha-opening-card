@@ -118,6 +118,7 @@ export default {
   theme_auto: "Automaticky: noc s tmavým motivem, den se světlým",
   theme_day: "Den",
   theme_night: "Noc",
+  e_animations: "Animace",
   e_illustration: "Animovaná ilustrace",
   e_room_type: "Typ místnosti",
   room_default: "Výchozí",

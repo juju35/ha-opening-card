@@ -118,6 +118,7 @@ export default {
   theme_auto: "Αυτόματα: νύχτα με σκοτεινό θέμα, μέρα με φωτεινό",
   theme_day: "Μέρα",
   theme_night: "Νύχτα",
+  e_animations: "Κινούμενα σχέδια",
   e_illustration: "Κινούμενη εικονογράφηση",
   e_room_type: "Τύπος δωματίου",
   room_default: "Προεπιλογή",

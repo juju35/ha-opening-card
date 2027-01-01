@@ -118,6 +118,7 @@ export default {
   theme_auto: "Automat: noapte cu o temă întunecată, zi cu o temă deschisă",
   theme_day: "Zi",
   theme_night: "Noapte",
+  e_animations: "Animații",
   e_illustration: "Ilustrație animată",
   e_room_type: "Tipul camerei",
   room_default: "Implicit",
