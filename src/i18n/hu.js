@@ -118,6 +118,7 @@ export default {
   theme_auto: "Automatikus: éjszaka sötét témával, nappal világos témával",
   theme_day: "Nappal",
   theme_night: "Éjszaka",
+  e_animations: "Animációk",
   e_illustration: "Animált illusztráció",
   e_room_type: "Helyiség típusa",
   room_default: "Alapértelmezett",

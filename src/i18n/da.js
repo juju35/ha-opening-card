@@ -118,6 +118,7 @@ export default {
   theme_auto: "Automatisk: nat med mørkt tema, dag med lyst tema",
   theme_day: "Dag",
   theme_night: "Nat",
+  e_animations: "Animationer",
   e_illustration: "Animeret illustration",
   e_room_type: "Rumtype",
   room_default: "Standard",

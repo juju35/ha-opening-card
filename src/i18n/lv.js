@@ -118,6 +118,7 @@ export default {
   theme_auto: "Automātiski: nakts ar tumšu tēmu, diena ar gaišu",
   theme_day: "Diena",
   theme_night: "Nakts",
+  e_animations: "Animācijas",
   e_illustration: "Animēta ilustrācija",
   e_room_type: "Telpas veids",
   room_default: "Noklusējums",

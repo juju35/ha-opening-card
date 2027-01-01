@@ -118,6 +118,7 @@ export default {
   theme_auto: "Автоматично: нощ при тъмна тема, ден при светла",
   theme_day: "Ден",
   theme_night: "Нощ",
+  e_animations: "Анимации",
   e_illustration: "Анимирана илюстрация",
   e_room_type: "Вид стая",
   room_default: "По подразбиране",

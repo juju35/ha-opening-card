@@ -77,6 +77,7 @@ export const LIST_FIELDS = (tr) => [
 ];
 export const COMMON_FIELDS = (tr) => [
   { name: "illustration", selector: { boolean: {} } },
+  { name: "animations", selector: { boolean: {} } },
   {
     name: "illustration_theme",
     selector: { select: { mode: "dropdown", options: ["auto", "day", "night"].map((v) => ({ value: v, label: tr(`theme_${v}`) })) } },
@@ -88,7 +89,7 @@ export const COMMON_FIELDS = (tr) => [
   },
 ];
 // Toggles and their defaults: a value at its default stays out of the YAML.
-export const DEFAULTS = { illustration: true, zoom: true, show_history: true, confirm: true, include_covers: true, open_alert: 10, sort: "status" };
+export const DEFAULTS = { illustration: true, animations: true, zoom: true, show_history: true, confirm: true, include_covers: true, open_alert: 10, sort: "status" };
 
 export const toForm = (config) => {
   const data = { ...DEFAULTS, ...config };

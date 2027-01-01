@@ -118,6 +118,7 @@ export default {
   theme_auto: "Automatisch: nacht bij een donker thema, dag bij een licht thema",
   theme_day: "Dag",
   theme_night: "Nacht",
+  e_animations: "Animaties",
   e_illustration: "Geanimeerde illustratie",
   e_room_type: "Kamertype",
   room_default: "Standaard",

@@ -118,6 +118,7 @@ export default {
   theme_auto: "Automatycznie: noc przy ciemnym motywie, dzień przy jasnym",
   theme_day: "Dzień",
   theme_night: "Noc",
+  e_animations: "Animacje",
   e_illustration: "Animowana ilustracja",
   e_room_type: "Typ pomieszczenia",
   room_default: "Domyślnie",
